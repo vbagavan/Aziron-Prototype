@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aziron — Sign in</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/aziron-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind (Play CDN) + this page's own theme config ============ -->
+<script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
+<script>
+  const withAlpha = (v) => ({ opacityValue }) =>
+    opacityValue !== undefined ? `oklch(from ${v} l c h / ${opacityValue})` : `oklch(from ${v} l c h / alpha)`;
+  const pair = (n, extra = {}) => ({ DEFAULT: withAlpha(`var(--${n})`), foreground: withAlpha(`var(--${n}-foreground)`), ...extra });
+  const typeScale = {
+    caption: ['0.75rem', { lineHeight: '1rem' }], overline: ['0.75rem', { lineHeight: '1rem' }],
+    'body-sm': ['0.875rem', { lineHeight: '1.25rem' }], label: ['0.875rem', { lineHeight: '1.25rem' }],
+    body: ['1rem', { lineHeight: '1.5rem' }], 'title-sm': ['1.125rem', { lineHeight: '1.75rem' }],
+    title: ['1.25rem', { lineHeight: '1.75rem' }], 'page-title': ['1.5rem', { lineHeight: '2rem' }],
+    metric: ['1.5rem', { lineHeight: '2rem' }], display: ['1.875rem', { lineHeight: '2.25rem' }],
+    'mono-sm': ['0.75rem', { lineHeight: '1rem' }],
+  };
+  tailwind.config = {
+    darkMode: ['class'],
+    theme: { extend: {
+      fontFamily: { sans: ['var(--font-sans)'], mono: ['var(--font-mono)'] },
+      fontSize: { ...typeScale, 'az-2xl': typeScale['page-title'] },
+      zIndex: { 29: '29', 30: '30', 50: '50' },
+      borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      colors: {
+        identity: Object.fromEntries(['blue','teal','violet','orange','rose','cyan','indigo','green','fuchsia','amber'].map((n) => [n, pair(`identity-${n}`)])),
+        background: withAlpha('var(--background)'), foreground: withAlpha('var(--foreground)'),
+        card: pair('card'), popover: pair('popover'),
+        primary: pair('primary', { text: withAlpha('var(--primary-text)'), subtle: withAlpha('var(--primary-subtle)') }),
+        link: { DEFAULT: withAlpha('var(--link)'), subtle: withAlpha('var(--link-subtle)') },
+        terminal: pair('terminal'),
+        secondary: pair('secondary'), muted: pair('muted'),
+        accent: pair('accent', { violet: withAlpha('var(--accent-violet)'), subtle: withAlpha('var(--accent-subtle)') }),
+        success: pair('success', { subtle: withAlpha('var(--success-subtle)'), 'subtle-hover': withAlpha('var(--success-subtle-hover)'), faint: withAlpha('var(--success-faint)') }),
+        info: pair('info', { subtle: withAlpha('var(--info-subtle)'), faint: withAlpha('var(--info-faint)') }),
+        warning: pair('warning', { subtle: withAlpha('var(--warning-subtle)'), 'subtle-hover': withAlpha('var(--warning-subtle-hover)'), faint: withAlpha('var(--warning-faint)'), strong: withAlpha('var(--warning-strong)'), 'strong-subtle': withAlpha('var(--warning-strong-subtle)') }),
+        destructive: pair('destructive', { text: withAlpha('var(--destructive-text)'), subtle: withAlpha('var(--destructive-subtle)'), wash: 'var(--destructive-wash)' }),
+        border: withAlpha('var(--border)'), input: withAlpha('var(--input)'), ring: withAlpha('var(--ring)'),
+        chart: { 1: withAlpha('var(--chart-1)'), 2: withAlpha('var(--chart-2)'), 3: withAlpha('var(--chart-3)'), 4: withAlpha('var(--chart-4)'), 5: withAlpha('var(--chart-5)') },
+        sidebar: {
+          DEFAULT: withAlpha('var(--sidebar)'), foreground: withAlpha('var(--sidebar-foreground)'),
+          primary: withAlpha('var(--sidebar-primary)'), 'primary-foreground': withAlpha('var(--sidebar-primary-foreground)'),
+          accent: withAlpha('var(--sidebar-accent)'), 'accent-foreground': withAlpha('var(--sidebar-accent-foreground)'),
+          border: withAlpha('var(--sidebar-border)'), ring: withAlpha('var(--sidebar-ring)'),
+        },
+      },
+    } },
+  };
+</script>
+
+<!-- ============ Theme tokens (light + dark), copied from the app ============ -->
+<style>
+:root {
+--radius: 0.5rem; --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --font-mono:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+monospace; --color-emerald-500: oklch(0.7044 0.1682 162.48);
+}
+.light,
+.dark,
+.graphite,
+.graphite-dark,
+.orange,
+.orange-dark,
+.amethyst,
+.amethyst-dark {
+--success-subtle-hover: color-mix(in srgb, var(--success) 10%, var(--success-subtle)); --warning-subtle-hover: color-mix(in srgb, var(--warning) 10%, var(--warning-subtle)); --success-faint: color-mix(in srgb, var(--success) 5%, var(--card)); --warning-faint: color-mix(in srgb, var(--warning) 5%, var(--card)); --info-faint: color-mix(in srgb, var(--info) 5%, var(--card)); --link-subtle: color-mix(in srgb, var(--link) 15%, var(--card));
+}
+.light,
+.graphite,
+.orange,
+.amethyst {
+--identity-blue: #bfdbfe; --identity-blue-foreground: #1e3a8a; --identity-teal: #99f6e4; --identity-teal-foreground: #134e4a; --identity-violet: #ddd6fe; --identity-violet-foreground: #4c1d95; --identity-orange: #fed7aa; --identity-orange-foreground: #7c2d12; --identity-rose: #fecdd3; --identity-rose-foreground: #881337; --identity-cyan: #a5f3fc; --identity-cyan-foreground: #164e63; --identity-indigo: #c7d2fe; --identity-indigo-foreground: #312e81; --identity-green: #bbf7d0; --identity-green-foreground: #14532d; --identity-fuchsia: #f5d0fe; --identity-fuchsia-foreground: #701a75; --identity-amber: #fde68a; --identity-amber-foreground: #78350f;
+}
+.dark,
+.graphite-dark,
+.orange-dark,
+.amethyst-dark {
+--identity-blue: #1e3a8a; --identity-blue-foreground: #bfdbfe; --identity-teal: #134e4a; --identity-teal-foreground: #99f6e4; --identity-violet: #4c1d95; --identity-violet-foreground: #ddd6fe; --identity-orange: #7c2d12; --identity-orange-foreground: #fed7aa; --identity-rose: #881337; --identity-rose-foreground: #fecdd3; --identity-cyan: #164e63; --identity-cyan-foreground: #a5f3fc; --identity-indigo: #312e81; --identity-indigo-foreground: #c7d2fe; --identity-green: #14532d; --identity-green-foreground: #bbf7d0; --identity-fuchsia: #701a75; --identity-fuchsia-foreground: #f5d0fe; --identity-amber: #78350f; --identity-amber-foreground: #fde68a;
+}
+.light {
+--background: oklch(0.984 0.003 248); --foreground: oklch(0.208 0.04 266); --card: oklch(1 0 0); --card-foreground: var(--foreground); --popover: oklch(1 0 0); --popover-foreground: var(--foreground); --muted: oklch(0.968 0.007 248); --muted-foreground: #5b6b80; --accent: #f1f5f9; --accent-foreground: var(--foreground); --border: oklch(0.929 0.013 255); --input: #76849a; --ring: oklch(0.511 0.262 269.3); --primary: oklch(0.511 0.262 269.3); --primary-foreground: oklch(0.985 0.002 248); --secondary: #e2e8f0; --secondary-foreground: var(--foreground); --destructive: #b91c1c; --destructive-foreground: #ffffff; --sidebar: oklch(0.965 0.004 248); --sidebar-foreground: oklch(0.25 0.02 264); --sidebar-primary: oklch(0.511 0.262 269.3); --sidebar-primary-foreground: oklch(1 0 0); --sidebar-accent: oklch(0.91 0.01 252); --sidebar-accent-foreground: oklch(0.145 0.04 266); --sidebar-border: oklch(0.91 0.01 252); --sidebar-ring: oklch(0.511 0.262 269.3); --chart-1: oklch(0.882 0.057 254); --chart-2: oklch(0.809 0.096 252); --chart-3: oklch(0.714 0.143 255); --chart-4: oklch(0.623 0.188 260); --chart-5: oklch(0.511 0.262 269); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(210 20% 95%); --custom-focus: oklch(0.511 0.262 269.3 / 0.35); --custom-destructive-focus: oklch(0.579 0.214 27.3 / 0.4); --custom-bg-input-30: oklch(1 0 0); --custom-bg-input-50: oklch(0.97 0 0); --custom-bg-input-80: oklch(0.922 0 0); --custom-bg-primary-10: oklch(0.145 0 0 / 0.05); --custom-dark-input: oklch(1 0 0 / 0); --custom-border-subtle: oklch(0 0 0 / 0.05); --opacity-30: oklch(1 0 0 / 0.7); --opacity-50: oklch(1 0 0 / 0.5); --opacity-80: oklch(1 0 0 / 0.2); --opacity-90: oklch(1 0 0 / 0.1); --opacity-100: oklch(1 0 0 / 0); --success: #056b40; --success-foreground: oklch(0.979 0.022 160); --success-ring: oklch(0.896 0.089 158); --warning: #93370d; --warning-foreground: oklch(0.985 0.02 92); --warning-ring: oklch(0.911 0.111 90); --info: #075985; --info-foreground: oklch(0.977 0.013 237); --info-ring: oklch(0.901 0.057 231); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.6787 0.1638 42.9937); --timeline-running-bg: oklch(0.5394 0.1562 42.9937 / 0.15); --radius: 0.5rem; --font-serif: 'Playfair Display', ui-serif, Georgia, serif; --shadow-x: 0px; --shadow-y: 5px; --shadow-blur: 10px; --shadow-spread: -2px; --shadow-color: #000000; --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04); --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.06); --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.06), 0 1px 3px 0 hsl(0 0% 0% / 0.08); --shadow-md: 0 2px 4px -1 hsl(0 0% 0% / 0.06), 0 4px 6px -1 hsl(0 0% 0% / 0.08); --shadow-lg: 0 4px 6px -2 hsl(0 0% 0% / 0.05), 0 10px 15px -3 hsl(0 0% 0% / 0.08); --shadow-xl: 0 8px 10px -4 hsl(0 0% 0% / 0.06), 0 20px 25px -5 hsl(0 0% 0% / 0.08); --shadow-2xl: 0 12px 32px -8 hsl(0 0% 0% / 0.12); --shadow: var(--shadow-sm); --az-primary: oklch(0.5461 0.2152 262.8809); --az-secondary: hsl(213 22.8% 17.3%); --br-az-primary: hsl(210 6.7% 23.9%); --success-subtle: #ecfdf3; --warning-subtle: #fffaeb; --warning-strong: #9a3412; --warning-strong-subtle: #fff7ed; --provider-google: #3f6212; --provider-google-subtle: #f7fee7; --info-subtle: #f0f9ff; --accent-violet: #6d28d9; --accent-subtle: #f5f3ff; --destructive-text: #b91c1c; --destructive-subtle: #fef2f2; --destructive-wash: color-mix(in oklch, var(--destructive-text) 3%, transparent); --link: #3443f9; --primary-text: #3443f9; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+.dark {
+--background: oklch(0.2101 0.0318 264.6645); --foreground: oklch(0.9842 0.0034 247.8575); --card: oklch(0.2297 0.032 260.004); --card-foreground: var(--foreground); --popover: oklch(0.2298 0.0321 260.3528); --popover-foreground: var(--foreground); --primary: oklch(0.5461 0.2152 262.8809); --primary-foreground: oklch(0.9842 0.0034 247.8575); --secondary: oklch(0.2781 0.0296 256.8479); --secondary-foreground: var(--foreground); --muted: oklch(0.2077 0.0398 265.7549); --muted-foreground: #a3b3c7; --accent: #1e293b; --accent-foreground: var(--foreground); --destructive: #f87171; --destructive-foreground: #450a0a; --border: oklch(0.3174 0.0358 256.8536); --input: #77869b; --ring: oklch(0.7137 0.1434 254.624); --font-serif: Playfair Display; --chart-2: oklch(0.8091 0.0956 251.8128); --chart-1: oklch(0.8823 0.0571 254.1284); --chart-3: oklch(0.7137 0.1434 254.624); --chart-4: oklch(0.6231 0.188 259.8145); --chart-5: oklch(0.5461 0.2152 262.8809); --sidebar: oklch(0.1757 0.0359 263.9859); --sidebar-background: oklch(0.1757 0.0359 263.9859); --sidebar-foreground: oklch(0.9276 0.0058 264.5313); --sidebar-primary: oklch(0.5461 0.2152 262.8809); --sidebar-primary-foreground: oklch(0.9842 0.0034 247.8575); --sidebar-accent: oklch(0.4882 0.2172 264.3763); --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855); --sidebar-border: oklch(0.3171 0.0353 255.3468); --sidebar-ring: oklch(0.5461 0.2152 262.8809); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(225 14% 18%); --opacity-30: oklch(0 0 0 / 0.699999988079071); --opacity-50: oklch(0 0 0 / 0.5); --opacity-80: oklch(0 0 0 / 0.20000000298023224); --opacity-90: oklch(0 0 0 / 0.10000000149011612); --opacity-100: oklch(0 0 0 / 0); --shadow: oklch(0 0 0 / 0.10000000149011612); --shadow-2xs: oklch(0 0 0 / 0.10000000149011612); --shadow-xs: oklch(0 0 0 / 0.10000000149011612); --shadow-sm: oklch(0 0 0 / 0.10000000149011612); --shadow-md: oklch(0 0 0 / 0.10000000149011612); --shadow-lg: oklch(0 0 0 / 0.10000000149011612); --shadow-xl: oklch(0 0 0 / 0.10000000149011612); --shadow-2xl: oklch(0 0 0 / 0.10000000149011612); --custom-focus: oklch(0.8711 0.0055 286.286 / 0.5); --custom-destructive-focus: oklch(0.3958 0.1331 25.723 / 0.4000000059604645); --custom-bg-input-30: oklch(1 0 89.8756 / 0.04500000178813934); --custom-bg-input-50: oklch(1 0 89.8756 / 0.09000000357627869); --custom-bg-input-80: oklch(1 0 89.8756 / 0.13500000536441803); --custom-bg-primary-10: oklch(1 0 89.8756 / 0.10000000149011612); --custom-dark-input: oklch(1 0 89.8756 / 0.15000000596046448); --custom-border-subtle: oklch(1 0 89.8756 / 0.10000000149011612); --success: #34d399; --success-foreground: oklch(0.2664 0.0628 152.9343); --success-ring: oklch(0.6271 0.1699 149.2138); --warning: #fbbf24; --warning-foreground: oklch(0.2161 0.0061 56.0434); --warning-ring: oklch(0.5553 0.1455 48.9975); --info: #38bdf8; --info-foreground: oklch(0.2935 0.0632 243.1571); --info-ring: oklch(0.5 0.1193 242.749); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.8686 0.1647 70.0804); --timeline-running-bg: oklch(0.7686 0.1647 70.0804 / 0.15); --az-accent: hsl(210 20% 7%); --tx-az-primary: hsl(210 40% 90%); --tx-az-primary-10: hsl(210 40% 98%); --radius: 0.5rem; --success-subtle: #123b2e; --warning-subtle: #43300b; --warning-strong: #fdba74; --warning-strong-subtle: #431f0d; --provider-google: #bef264; --provider-google-subtle: #283b12; --info-subtle: #102f43; --accent-violet: #c4b5fd; --accent-subtle: #30234d; --destructive-text: #fca5a5; --destructive-subtle: #471a1f; --destructive-wash: color-mix(in oklch, var(--destructive-text) 6%, transparent); --link: #8b9cff; --primary-text: #8b9cff; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+* { scrollbar-width: thin; scrollbar-color: var(--muted) var(--secondary); }
+html, body { height: 100%; }
+</style>
+
+<!-- ============ This page's component classes (edit freely; nothing is shared) ============ -->
+<style type="text/tailwindcss">
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+  }
+  @layer components {
+    /* sidebar */
+    .sb-label { @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-bold text-muted-foreground; }
+    .sb-btn { @apply flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span:last-child]:truncate; }
+    .sb-chevron { @apply absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .sb-sub { @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5; }
+    .sb-sub-btn { @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>span]:truncate; }
+    /* shadcn primitives used on this page */
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0; }
+    .btn-default { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .btn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-sm hover:opacity-85; }
+    .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .btn-destructive { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+    .btn-link { @apply text-link underline-offset-4 hover:underline; }
+    .btn-md { @apply h-9 px-4 py-2; }
+    .btn-sm { @apply h-8 rounded-md px-3 text-caption; }
+    .btn-lg { @apply h-10 rounded-md px-8; }
+    .btn-icon { @apply h-9 w-9; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-body shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-body-sm; }
+    .label { @apply text-label font-medium; }
+    .card { @apply rounded-xl border bg-card text-card-foreground shadow; }
+    .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium; }
+    .badge-success { @apply border-success/30 bg-success-subtle text-success; }
+    .badge-warning { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .badge-danger { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .badge-info { @apply border-info/30 bg-info-subtle text-info; }
+    .badge-neutral { @apply border-border bg-muted text-muted-foreground; }
+    .badge-accent { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .tabs-list { @apply inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground; }
+    .tabs-trigger { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-label font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow; }
+    .menu { @apply z-[400] min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md; }
+    .menu-item { @apply relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .dialog-overlay { @apply fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm; }
+    .dialog { @apply fixed left-1/2 top-1/2 z-[300] flex max-h-[95%] w-[90%] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-lg border border-border bg-background p-6 text-body-sm shadow-lg md:w-[80%] lg:w-[65%]; }
+  }
+  /* collapsed (icon) sidebar */
+  #sidebar[data-collapsible="icon"] .sb-hide { display: none; }
+  #sidebar[data-collapsible="icon"] .sb-label { margin-top: -2rem; opacity: 0; }
+  #sidebar[data-collapsible="icon"] .sb-btn { width: 2rem; height: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+
+<!-- Login page: no app shell. Always light tokens on a fixed dark backdrop. -->
+<body>
+<div class="relative flex min-h-screen flex-col justify-between overflow-hidden text-foreground transition-colors lg:flex-row">
+  <main class="z-20 flex h-screen w-full flex-col items-center justify-center">
+
+    <!-- ============ Background: gradient + static constellation (stand-in for the animated canvas) ============ -->
+    <div class="absolute inset-0" style="background:#060A14">
+      <div class="absolute inset-0" style="background:linear-gradient(180deg,#0F1835 0%,#0A0F1E 50%,#060A14 100%)"></div>
+      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+            <stop offset="0%" stop-color="#3b5bdb" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#3b5bdb" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#glow)"/>
+        <!-- links -->
+        <g stroke="#7c9cff" stroke-width="0.7" stroke-opacity="0.16" fill="none">
+          <path d="M90 130 L210 80 L330 170 L250 290 L90 130"/>
+          <path d="M330 170 L470 110 L560 230 L430 320 L250 290"/>
+          <path d="M60 420 L190 380 L250 290"/>
+          <path d="M190 380 L300 470 L430 320"/>
+          <path d="M300 470 L210 600 L80 560 L60 420"/>
+          <path d="M210 600 L360 660 L300 470"/>
+          <path d="M360 660 L470 780 L280 820 L210 600"/>
+          <path d="M80 560 L40 720 L150 760 L210 600"/>
+          <path d="M150 760 L280 820"/>
+          <path d="M470 110 L620 60 L740 140 L560 230"/>
+          <path d="M740 140 L880 90 L960 200"/>
+          <path d="M880 90 L1010 50 L1120 130 L960 200"/>
+          <path d="M1120 130 L1250 90 L1370 180 L1230 260 L1120 130"/>
+          <path d="M960 200 L1080 300 L1230 260"/>
+          <path d="M1080 300 L1010 420 L1160 460 L1230 260"/>
+          <path d="M1160 460 L1310 400 L1370 180"/>
+          <path d="M1310 400 L1400 540 L1260 600 L1160 460"/>
+          <path d="M1260 600 L1140 680 L1010 620 L1010 420"/>
+          <path d="M1140 680 L1220 800 L1370 760 L1400 540"/>
+          <path d="M1010 620 L900 740 L1040 830 L1220 800"/>
+          <path d="M900 740 L740 800 L620 720 L470 780"/>
+          <path d="M620 720 L560 610 L360 660"/>
+          <path d="M740 800 L600 860"/>
+        </g>
+        <!-- nodes -->
+        <g>
+          <circle cx="90" cy="130" r="2.6" fill="#8fb2ff" opacity="0.75"/>
+          <circle cx="210" cy="80" r="1.8" fill="#a9b8ff" opacity="0.6"/>
+          <circle cx="330" cy="170" r="3.2" fill="#7aa2ff" opacity="0.8"/>
+          <circle cx="250" cy="290" r="2.2" fill="#b9a6ff" opacity="0.6"/>
+          <circle cx="470" cy="110" r="2.4" fill="#8fb2ff" opacity="0.7"/>
+          <circle cx="560" cy="230" r="1.6" fill="#c3b5ff" opacity="0.5"/>
+          <circle cx="430" cy="320" r="2.8" fill="#7aa2ff" opacity="0.65"/>
+          <circle cx="60" cy="420" r="1.8" fill="#8fb2ff" opacity="0.5"/>
+          <circle cx="190" cy="380" r="3" fill="#9d8cff" opacity="0.7"/>
+          <circle cx="300" cy="470" r="2" fill="#8fb2ff" opacity="0.6"/>
+          <circle cx="210" cy="600" r="3.4" fill="#7aa2ff" opacity="0.8"/>
+          <circle cx="80" cy="560" r="1.6" fill="#b9a6ff" opacity="0.5"/>
+          <circle cx="360" cy="660" r="2.4" fill="#8fb2ff" opacity="0.65"/>
+          <circle cx="470" cy="780" r="2" fill="#9d8cff" opacity="0.55"/>
+          <circle cx="280" cy="820" r="2.8" fill="#7aa2ff" opacity="0.7"/>
+          <circle cx="40" cy="720" r="1.6" fill="#8fb2ff" opacity="0.45"/>
+          <circle cx="150" cy="760" r="2.2" fill="#a9b8ff" opacity="0.6"/>
+          <circle cx="620" cy="60" r="2" fill="#8fb2ff" opacity="0.55"/>
+          <circle cx="740" cy="140" r="2.8" fill="#9d8cff" opacity="0.7"/>
+          <circle cx="880" cy="90" r="1.8" fill="#7aa2ff" opacity="0.6"/>
+          <circle cx="960" cy="200" r="3" fill="#8fb2ff" opacity="0.75"/>
+          <circle cx="1010" cy="50" r="1.6" fill="#c3b5ff" opacity="0.5"/>
+          <circle cx="1120" cy="130" r="2.6" fill="#7aa2ff" opacity="0.7"/>
+          <circle cx="1250" cy="90" r="2" fill="#8fb2ff" opacity="0.55"/>
+          <circle cx="1370" cy="180" r="3.2" fill="#9d8cff" opacity="0.75"/>
+          <circle cx="1230" cy="260" r="2.2" fill="#8fb2ff" opacity="0.6"/>
+          <circle cx="1080" cy="300" r="1.8" fill="#a9b8ff" opacity="0.55"/>
+          <circle cx="1010" cy="420" r="2.8" fill="#7aa2ff" opacity="0.7"/>
+          <circle cx="1160" cy="460" r="2" fill="#b9a6ff" opacity="0.6"/>
+          <circle cx="1310" cy="400" r="2.4" fill="#8fb2ff" opacity="0.65"/>
+          <circle cx="1400" cy="540" r="1.8" fill="#7aa2ff" opacity="0.5"/>
+          <circle cx="1260" cy="600" r="3.2" fill="#8fb2ff" opacity="0.75"/>
+          <circle cx="1140" cy="680" r="2" fill="#9d8cff" opacity="0.6"/>
+          <circle cx="1010" cy="620" r="2.6" fill="#7aa2ff" opacity="0.65"/>
+          <circle cx="1220" cy="800" r="2.2" fill="#8fb2ff" opacity="0.6"/>
+          <circle cx="1370" cy="760" r="1.6" fill="#c3b5ff" opacity="0.45"/>
+          <circle cx="900" cy="740" r="2.8" fill="#8fb2ff" opacity="0.7"/>
+          <circle cx="1040" cy="830" r="1.8" fill="#7aa2ff" opacity="0.5"/>
+          <circle cx="740" cy="800" r="2.4" fill="#9d8cff" opacity="0.6"/>
+          <circle cx="620" cy="720" r="2" fill="#8fb2ff" opacity="0.6"/>
+          <circle cx="560" cy="610" r="1.6" fill="#a9b8ff" opacity="0.45"/>
+          <circle cx="600" cy="860" r="1.8" fill="#7aa2ff" opacity="0.5"/>
+          <!-- loose far-away dots -->
+          <circle cx="700" cy="330" r="1" fill="#a9b8ff" opacity="0.3"/>
+          <circle cx="820" cy="560" r="1.1" fill="#a9b8ff" opacity="0.28"/>
+          <circle cx="520" cy="470" r="0.9" fill="#c3b5ff" opacity="0.3"/>
+          <circle cx="930" cy="390" r="1" fill="#8fb2ff" opacity="0.3"/>
+          <circle cx="660" cy="560" r="0.9" fill="#8fb2ff" opacity="0.25"/>
+          <circle cx="790" cy="250" r="1" fill="#c3b5ff" opacity="0.3"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ============ Centred column ============ -->
+    <div class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-y-auto px-4">
+      <div class="relative z-10 w-full max-w-sm">
+        <div class="flex flex-col gap-2">
+
+          <!-- logo + wordmark -->
+          <div class="flex items-center justify-center gap-2 py-1">
+            <img src="../assets/aziron-logo.gif" alt="Aziron logo" class="h-8 w-8">
+            <img src="../assets/aziron-label-white.svg" alt="Aziron label" class="h-6 w-[100px]">
+          </div>
+
+          <!-- sign-in card -->
+          <div class="w-full flex-1">
+            <div class="card mx-auto w-full rounded-2xl bg-card px-2 text-foreground">
+              <div class="flex flex-col space-y-2 p-6 text-center">
+                <h1 class="text-2xl font-semibold leading-none tracking-tight">Sign in to Aziron</h1>
+                <p class="text-sm text-muted-foreground">Sign in to continue to your workspace</p>
+              </div>
+
+              <div class="p-6 pt-0">
+                <form class="flex flex-col gap-4" action="../dashboard/index.html">
+                  <div class="grid gap-2">
+                    <!-- Username -->
+                    <div class="grid gap-2">
+                      <label for="username" class="text-sm">Username</label>
+                      <input id="username" class="input border-input focus-visible:ring-2 focus-visible:ring-ring" autocomplete="username" placeholder="Enter your username">
+                    </div>
+                    <!-- Password -->
+                    <div class="grid gap-2">
+                      <div class="flex items-center">
+                        <label for="password" class="text-sm">Password</label>
+                      </div>
+                      <div class="relative">
+                        <input id="password" type="password" class="input border-input pr-10 focus-visible:ring-2 focus-visible:ring-ring" autocomplete="off" placeholder="••••••">
+                        <button type="button" id="toggle-password" aria-label="Show password" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          <span data-eye="off"><i data-lucide="eye-off" class="h-4 w-4"></i></span>
+                          <span data-eye="on" hidden><i data-lucide="eye" class="h-4 w-4 text-muted-foreground"></i></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sign in -->
+                  <a href="../dashboard/index.html" class="btn btn-default btn-md w-full">Sign In</a>
+
+                  <!-- divider -->
+                  <div class="relative text-center text-sm">
+                    <span class="relative z-10 bg-card px-2 text-muted-foreground">Or</span>
+                    <div class="absolute inset-0 top-1/2 border-t border-border"></div>
+                  </div>
+
+                  <!-- SSO -->
+                  <button type="button" class="btn btn-outline btn-md w-full border-input bg-card text-sm font-medium text-foreground hover:bg-muted hover:text-foreground">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="mr-2 h-4 w-4">
+                      <rect x="0" y="0" width="7" height="7" fill="#f25022"/>
+                      <rect x="9" y="0" width="7" height="7" fill="#7fba00"/>
+                      <rect x="0" y="9" width="7" height="7" fill="#00a4ef"/>
+                      <rect x="9" y="9" width="7" height="7" fill="#ffb900"/>
+                    </svg>
+                    Continue with Microsoft
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- footer -->
+          <div class="mt-2 flex items-center justify-center">
+            <span class="flex items-center gap-1 text-xs text-white">
+              <i data-lucide="copyright" class="h-4 w-4"></i> 2026 Aziro, All Rights Reserved.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ Icons + this page's behaviour ============ -->
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+
+  // show / hide password
+  const pwd = document.getElementById('password'), eye = document.getElementById('toggle-password');
+  eye.addEventListener('click', () => {
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    eye.querySelectorAll('[data-eye]').forEach((s) => (s.hidden = s.dataset.eye !== (show ? 'on' : 'off')));
+  });
+
+  // the form itself goes nowhere in the mockup; Enter behaves like the Sign In link
+  document.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); location.href = '../dashboard/index.html'; });
+</script>
+</body>
+</html>

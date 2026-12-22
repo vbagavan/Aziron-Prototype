@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aziron mockups — all pages</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/aziron-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind (Play CDN) + this page's own theme config ============ -->
+<script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
+<script>
+  const withAlpha = (v) => ({ opacityValue }) =>
+    opacityValue !== undefined ? `oklch(from ${v} l c h / ${opacityValue})` : `oklch(from ${v} l c h / alpha)`;
+  const pair = (n, extra = {}) => ({ DEFAULT: withAlpha(`var(--${n})`), foreground: withAlpha(`var(--${n}-foreground)`), ...extra });
+  const typeScale = {
+    caption: ['0.75rem', { lineHeight: '1rem' }], overline: ['0.75rem', { lineHeight: '1rem' }],
+    'body-sm': ['0.875rem', { lineHeight: '1.25rem' }], label: ['0.875rem', { lineHeight: '1.25rem' }],
+    body: ['1rem', { lineHeight: '1.5rem' }], 'title-sm': ['1.125rem', { lineHeight: '1.75rem' }],
+    title: ['1.25rem', { lineHeight: '1.75rem' }], 'page-title': ['1.5rem', { lineHeight: '2rem' }],
+    metric: ['1.5rem', { lineHeight: '2rem' }], display: ['1.875rem', { lineHeight: '2.25rem' }],
+    'mono-sm': ['0.75rem', { lineHeight: '1rem' }],
+  };
+  tailwind.config = {
+    darkMode: ['class'],
+    theme: { extend: {
+      fontFamily: { sans: ['var(--font-sans)'], mono: ['var(--font-mono)'] },
+      fontSize: { ...typeScale, 'az-2xl': typeScale['page-title'] },
+      zIndex: { 29: '29', 30: '30', 50: '50' },
+      borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      colors: {
+        identity: Object.fromEntries(['blue','teal','violet','orange','rose','cyan','indigo','green','fuchsia','amber'].map((n) => [n, pair(`identity-${n}`)])),
+        background: withAlpha('var(--background)'), foreground: withAlpha('var(--foreground)'),
+        card: pair('card'), popover: pair('popover'),
+        primary: pair('primary', { text: withAlpha('var(--primary-text)'), subtle: withAlpha('var(--primary-subtle)') }),
+        link: { DEFAULT: withAlpha('var(--link)'), subtle: withAlpha('var(--link-subtle)') },
+        terminal: pair('terminal'),
+        secondary: pair('secondary'), muted: pair('muted'),
+        accent: pair('accent', { violet: withAlpha('var(--accent-violet)'), subtle: withAlpha('var(--accent-subtle)') }),
+        success: pair('success', { subtle: withAlpha('var(--success-subtle)'), 'subtle-hover': withAlpha('var(--success-subtle-hover)'), faint: withAlpha('var(--success-faint)') }),
+        info: pair('info', { subtle: withAlpha('var(--info-subtle)'), faint: withAlpha('var(--info-faint)') }),
+        warning: pair('warning', { subtle: withAlpha('var(--warning-subtle)'), 'subtle-hover': withAlpha('var(--warning-subtle-hover)'), faint: withAlpha('var(--warning-faint)'), strong: withAlpha('var(--warning-strong)'), 'strong-subtle': withAlpha('var(--warning-strong-subtle)') }),
+        destructive: pair('destructive', { text: withAlpha('var(--destructive-text)'), subtle: withAlpha('var(--destructive-subtle)'), wash: 'var(--destructive-wash)' }),
+        border: withAlpha('var(--border)'), input: withAlpha('var(--input)'), ring: withAlpha('var(--ring)'),
+        chart: { 1: withAlpha('var(--chart-1)'), 2: withAlpha('var(--chart-2)'), 3: withAlpha('var(--chart-3)'), 4: withAlpha('var(--chart-4)'), 5: withAlpha('var(--chart-5)') },
+        sidebar: {
+          DEFAULT: withAlpha('var(--sidebar)'), foreground: withAlpha('var(--sidebar-foreground)'),
+          primary: withAlpha('var(--sidebar-primary)'), 'primary-foreground': withAlpha('var(--sidebar-primary-foreground)'),
+          accent: withAlpha('var(--sidebar-accent)'), 'accent-foreground': withAlpha('var(--sidebar-accent-foreground)'),
+          border: withAlpha('var(--sidebar-border)'), ring: withAlpha('var(--sidebar-ring)'),
+        },
+      },
+    } },
+  };
+</script>
+
+<!-- ============ Theme tokens (light + dark), copied from the app ============ -->
+<style>
+:root {
+--radius: 0.5rem; --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --font-mono:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+monospace; --color-emerald-500: oklch(0.7044 0.1682 162.48);
+}
+.light,
+.dark,
+.graphite,
+.graphite-dark,
+.orange,
+.orange-dark,
+.amethyst,
+.amethyst-dark {
+--success-subtle-hover: color-mix(in srgb, var(--success) 10%, var(--success-subtle)); --warning-subtle-hover: color-mix(in srgb, var(--warning) 10%, var(--warning-subtle)); --success-faint: color-mix(in srgb, var(--success) 5%, var(--card)); --warning-faint: color-mix(in srgb, var(--warning) 5%, var(--card)); --info-faint: color-mix(in srgb, var(--info) 5%, var(--card)); --link-subtle: color-mix(in srgb, var(--link) 15%, var(--card));
+}
+.light,
+.graphite,
+.orange,
+.amethyst {
+--identity-blue: #bfdbfe; --identity-blue-foreground: #1e3a8a; --identity-teal: #99f6e4; --identity-teal-foreground: #134e4a; --identity-violet: #ddd6fe; --identity-violet-foreground: #4c1d95; --identity-orange: #fed7aa; --identity-orange-foreground: #7c2d12; --identity-rose: #fecdd3; --identity-rose-foreground: #881337; --identity-cyan: #a5f3fc; --identity-cyan-foreground: #164e63; --identity-indigo: #c7d2fe; --identity-indigo-foreground: #312e81; --identity-green: #bbf7d0; --identity-green-foreground: #14532d; --identity-fuchsia: #f5d0fe; --identity-fuchsia-foreground: #701a75; --identity-amber: #fde68a; --identity-amber-foreground: #78350f;
+}
+.dark,
+.graphite-dark,
+.orange-dark,
+.amethyst-dark {
+--identity-blue: #1e3a8a; --identity-blue-foreground: #bfdbfe; --identity-teal: #134e4a; --identity-teal-foreground: #99f6e4; --identity-violet: #4c1d95; --identity-violet-foreground: #ddd6fe; --identity-orange: #7c2d12; --identity-orange-foreground: #fed7aa; --identity-rose: #881337; --identity-rose-foreground: #fecdd3; --identity-cyan: #164e63; --identity-cyan-foreground: #a5f3fc; --identity-indigo: #312e81; --identity-indigo-foreground: #c7d2fe; --identity-green: #14532d; --identity-green-foreground: #bbf7d0; --identity-fuchsia: #701a75; --identity-fuchsia-foreground: #f5d0fe; --identity-amber: #78350f; --identity-amber-foreground: #fde68a;
+}
+.light {
+--background: oklch(0.984 0.003 248); --foreground: oklch(0.208 0.04 266); --card: oklch(1 0 0); --card-foreground: var(--foreground); --popover: oklch(1 0 0); --popover-foreground: var(--foreground); --muted: oklch(0.968 0.007 248); --muted-foreground: #5b6b80; --accent: #f1f5f9; --accent-foreground: var(--foreground); --border: oklch(0.929 0.013 255); --input: #76849a; --ring: oklch(0.511 0.262 269.3); --primary: oklch(0.511 0.262 269.3); --primary-foreground: oklch(0.985 0.002 248); --secondary: #e2e8f0; --secondary-foreground: var(--foreground); --destructive: #b91c1c; --destructive-foreground: #ffffff; --sidebar: oklch(0.965 0.004 248); --sidebar-foreground: oklch(0.25 0.02 264); --sidebar-primary: oklch(0.511 0.262 269.3); --sidebar-primary-foreground: oklch(1 0 0); --sidebar-accent: oklch(0.91 0.01 252); --sidebar-accent-foreground: oklch(0.145 0.04 266); --sidebar-border: oklch(0.91 0.01 252); --sidebar-ring: oklch(0.511 0.262 269.3); --chart-1: oklch(0.882 0.057 254); --chart-2: oklch(0.809 0.096 252); --chart-3: oklch(0.714 0.143 255); --chart-4: oklch(0.623 0.188 260); --chart-5: oklch(0.511 0.262 269); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(210 20% 95%); --custom-focus: oklch(0.511 0.262 269.3 / 0.35); --custom-destructive-focus: oklch(0.579 0.214 27.3 / 0.4); --custom-bg-input-30: oklch(1 0 0); --custom-bg-input-50: oklch(0.97 0 0); --custom-bg-input-80: oklch(0.922 0 0); --custom-bg-primary-10: oklch(0.145 0 0 / 0.05); --custom-dark-input: oklch(1 0 0 / 0); --custom-border-subtle: oklch(0 0 0 / 0.05); --opacity-30: oklch(1 0 0 / 0.7); --opacity-50: oklch(1 0 0 / 0.5); --opacity-80: oklch(1 0 0 / 0.2); --opacity-90: oklch(1 0 0 / 0.1); --opacity-100: oklch(1 0 0 / 0); --success: #056b40; --success-foreground: oklch(0.979 0.022 160); --success-ring: oklch(0.896 0.089 158); --warning: #93370d; --warning-foreground: oklch(0.985 0.02 92); --warning-ring: oklch(0.911 0.111 90); --info: #075985; --info-foreground: oklch(0.977 0.013 237); --info-ring: oklch(0.901 0.057 231); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.6787 0.1638 42.9937); --timeline-running-bg: oklch(0.5394 0.1562 42.9937 / 0.15); --radius: 0.5rem; --font-serif: 'Playfair Display', ui-serif, Georgia, serif; --shadow-x: 0px; --shadow-y: 5px; --shadow-blur: 10px; --shadow-spread: -2px; --shadow-color: #000000; --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04); --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.06); --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.06), 0 1px 3px 0 hsl(0 0% 0% / 0.08); --shadow-md: 0 2px 4px -1 hsl(0 0% 0% / 0.06), 0 4px 6px -1 hsl(0 0% 0% / 0.08); --shadow-lg: 0 4px 6px -2 hsl(0 0% 0% / 0.05), 0 10px 15px -3 hsl(0 0% 0% / 0.08); --shadow-xl: 0 8px 10px -4 hsl(0 0% 0% / 0.06), 0 20px 25px -5 hsl(0 0% 0% / 0.08); --shadow-2xl: 0 12px 32px -8 hsl(0 0% 0% / 0.12); --shadow: var(--shadow-sm); --az-primary: oklch(0.5461 0.2152 262.8809); --az-secondary: hsl(213 22.8% 17.3%); --br-az-primary: hsl(210 6.7% 23.9%); --success-subtle: #ecfdf3; --warning-subtle: #fffaeb; --warning-strong: #9a3412; --warning-strong-subtle: #fff7ed; --provider-google: #3f6212; --provider-google-subtle: #f7fee7; --info-subtle: #f0f9ff; --accent-violet: #6d28d9; --accent-subtle: #f5f3ff; --destructive-text: #b91c1c; --destructive-subtle: #fef2f2; --destructive-wash: color-mix(in oklch, var(--destructive-text) 3%, transparent); --link: #3443f9; --primary-text: #3443f9; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+.dark {
+--background: oklch(0.2101 0.0318 264.6645); --foreground: oklch(0.9842 0.0034 247.8575); --card: oklch(0.2297 0.032 260.004); --card-foreground: var(--foreground); --popover: oklch(0.2298 0.0321 260.3528); --popover-foreground: var(--foreground); --primary: oklch(0.5461 0.2152 262.8809); --primary-foreground: oklch(0.9842 0.0034 247.8575); --secondary: oklch(0.2781 0.0296 256.8479); --secondary-foreground: var(--foreground); --muted: oklch(0.2077 0.0398 265.7549); --muted-foreground: #a3b3c7; --accent: #1e293b; --accent-foreground: var(--foreground); --destructive: #f87171; --destructive-foreground: #450a0a; --border: oklch(0.3174 0.0358 256.8536); --input: #77869b; --ring: oklch(0.7137 0.1434 254.624); --font-serif: Playfair Display; --chart-2: oklch(0.8091 0.0956 251.8128); --chart-1: oklch(0.8823 0.0571 254.1284); --chart-3: oklch(0.7137 0.1434 254.624); --chart-4: oklch(0.6231 0.188 259.8145); --chart-5: oklch(0.5461 0.2152 262.8809); --sidebar: oklch(0.1757 0.0359 263.9859); --sidebar-background: oklch(0.1757 0.0359 263.9859); --sidebar-foreground: oklch(0.9276 0.0058 264.5313); --sidebar-primary: oklch(0.5461 0.2152 262.8809); --sidebar-primary-foreground: oklch(0.9842 0.0034 247.8575); --sidebar-accent: oklch(0.4882 0.2172 264.3763); --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855); --sidebar-border: oklch(0.3171 0.0353 255.3468); --sidebar-ring: oklch(0.5461 0.2152 262.8809); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(225 14% 18%); --opacity-30: oklch(0 0 0 / 0.699999988079071); --opacity-50: oklch(0 0 0 / 0.5); --opacity-80: oklch(0 0 0 / 0.20000000298023224); --opacity-90: oklch(0 0 0 / 0.10000000149011612); --opacity-100: oklch(0 0 0 / 0); --shadow: oklch(0 0 0 / 0.10000000149011612); --shadow-2xs: oklch(0 0 0 / 0.10000000149011612); --shadow-xs: oklch(0 0 0 / 0.10000000149011612); --shadow-sm: oklch(0 0 0 / 0.10000000149011612); --shadow-md: oklch(0 0 0 / 0.10000000149011612); --shadow-lg: oklch(0 0 0 / 0.10000000149011612); --shadow-xl: oklch(0 0 0 / 0.10000000149011612); --shadow-2xl: oklch(0 0 0 / 0.10000000149011612); --custom-focus: oklch(0.8711 0.0055 286.286 / 0.5); --custom-destructive-focus: oklch(0.3958 0.1331 25.723 / 0.4000000059604645); --custom-bg-input-30: oklch(1 0 89.8756 / 0.04500000178813934); --custom-bg-input-50: oklch(1 0 89.8756 / 0.09000000357627869); --custom-bg-input-80: oklch(1 0 89.8756 / 0.13500000536441803); --custom-bg-primary-10: oklch(1 0 89.8756 / 0.10000000149011612); --custom-dark-input: oklch(1 0 89.8756 / 0.15000000596046448); --custom-border-subtle: oklch(1 0 89.8756 / 0.10000000149011612); --success: #34d399; --success-foreground: oklch(0.2664 0.0628 152.9343); --success-ring: oklch(0.6271 0.1699 149.2138); --warning: #fbbf24; --warning-foreground: oklch(0.2161 0.0061 56.0434); --warning-ring: oklch(0.5553 0.1455 48.9975); --info: #38bdf8; --info-foreground: oklch(0.2935 0.0632 243.1571); --info-ring: oklch(0.5 0.1193 242.749); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.8686 0.1647 70.0804); --timeline-running-bg: oklch(0.7686 0.1647 70.0804 / 0.15); --az-accent: hsl(210 20% 7%); --tx-az-primary: hsl(210 40% 90%); --tx-az-primary-10: hsl(210 40% 98%); --radius: 0.5rem; --success-subtle: #123b2e; --warning-subtle: #43300b; --warning-strong: #fdba74; --warning-strong-subtle: #431f0d; --provider-google: #bef264; --provider-google-subtle: #283b12; --info-subtle: #102f43; --accent-violet: #c4b5fd; --accent-subtle: #30234d; --destructive-text: #fca5a5; --destructive-subtle: #471a1f; --destructive-wash: color-mix(in oklch, var(--destructive-text) 6%, transparent); --link: #8b9cff; --primary-text: #8b9cff; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+* { scrollbar-width: thin; scrollbar-color: var(--muted) var(--secondary); }
+html, body { height: 100%; }
+</style>
+
+<!-- ============ This page's component classes (edit freely; nothing is shared) ============ -->
+<style type="text/tailwindcss">
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+  }
+  @layer components {
+    /* sidebar */
+    .sb-label { @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-bold text-muted-foreground; }
+    .sb-btn { @apply flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span:last-child]:truncate; }
+    .sb-chevron { @apply absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .sb-sub { @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5; }
+    .sb-sub-btn { @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>span]:truncate; }
+    /* shadcn primitives used on this page */
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0; }
+    .btn-default { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .btn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-sm hover:opacity-85; }
+    .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .btn-destructive { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+    .btn-link { @apply text-link underline-offset-4 hover:underline; }
+    .btn-md { @apply h-9 px-4 py-2; }
+    .btn-sm { @apply h-8 rounded-md px-3 text-caption; }
+    .btn-lg { @apply h-10 rounded-md px-8; }
+    .btn-icon { @apply h-9 w-9; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-body shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-body-sm; }
+    .label { @apply text-label font-medium; }
+    .card { @apply rounded-xl border bg-card text-card-foreground shadow; }
+    .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium; }
+    .badge-success { @apply border-success/30 bg-success-subtle text-success; }
+    .badge-warning { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .badge-danger { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .badge-info { @apply border-info/30 bg-info-subtle text-info; }
+    .badge-neutral { @apply border-border bg-muted text-muted-foreground; }
+    .badge-accent { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .tabs-list { @apply inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground; }
+    .tabs-trigger { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-label font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow; }
+    .menu { @apply z-[400] min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md; }
+    .menu-item { @apply relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .dialog-overlay { @apply fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm; }
+    .dialog { @apply fixed left-1/2 top-1/2 z-[300] flex max-h-[95%] w-[90%] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-lg border border-border bg-background p-6 text-body-sm shadow-lg md:w-[80%] lg:w-[65%]; }
+  }
+  /* collapsed (icon) sidebar */
+  #sidebar[data-collapsible="icon"] .sb-hide { display: none; }
+  #sidebar[data-collapsible="icon"] .sb-label { margin-top: -2rem; opacity: 0; }
+  #sidebar[data-collapsible="icon"] .sb-btn { width: 2rem; height: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+
+<!-- data-nav-active = which sidebar entry is highlighted on this page (see data-nav on the links) -->
+<body>
+<div class="mx-auto flex max-w-6xl flex-col gap-8 p-8">
+  <!-- header -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <img src="assets/aziron-logo.gif" alt="Aziron logo" class="h-10 w-10">
+      <div>
+        <h1 class="text-page-title font-semibold">Aziron UI mockups</h1>
+        <p class="text-body-sm text-muted-foreground">87 standalone pages. Each file carries its own styles and can be edited on its own.</p>
+      </div>
+    </div>
+    <button type="button" id="theme-toggle" aria-label="Switch theme" class="btn btn-outline btn-icon rounded-full"><i data-lucide="sun" class="dark:hidden"></i><i data-lucide="moon" class="hidden dark:block"></i></button>
+  </div>
+
+  <!-- Sign in & system -->
+  <section class="flex flex-col gap-3">
+    <h2 class="text-xs font-bold uppercase text-muted-foreground">Sign in & system</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Sign in</h3><span class="badge badge-neutral">1</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="auth/login.html">Login</a> <span class="text-caption text-muted-foreground">auth/login.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">System states</h3><span class="badge badge-neutral">3</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="system/feature-locked.html">Feature locked</a> <span class="text-caption text-muted-foreground">system/feature-locked.html</span></li>
+          <li><a class="text-link hover:underline" href="system/not-found.html">Not found</a> <span class="text-caption text-muted-foreground">system/not-found.html</span></li>
+          <li><a class="text-link hover:underline" href="system/sign-out-confirm.html">Sign out confirm</a> <span class="text-caption text-muted-foreground">system/sign-out-confirm.html</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section class="flex flex-col gap-3">
+    <h2 class="text-xs font-bold uppercase text-muted-foreground">Home</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Dashboard</h3><span class="badge badge-neutral">2</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="dashboard/index.html">Main page</a> <span class="text-caption text-muted-foreground">dashboard/index.html</span></li>
+          <li><a class="text-link hover:underline" href="dashboard/chat.html">Chat</a> <span class="text-caption text-muted-foreground">dashboard/chat.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Agents</h3><span class="badge badge-neutral">3</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="agents/index.html">Main page</a> <span class="text-caption text-muted-foreground">agents/index.html</span></li>
+          <li><a class="text-link hover:underline" href="agents/bundles.html">Bundles</a> <span class="text-caption text-muted-foreground">agents/bundles.html</span></li>
+          <li><a class="text-link hover:underline" href="agents/editor.html">Editor</a> <span class="text-caption text-muted-foreground">agents/editor.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Flows</h3><span class="badge badge-neutral">2</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="flows/index.html">Main page</a> <span class="text-caption text-muted-foreground">flows/index.html</span></li>
+          <li><a class="text-link hover:underline" href="flows/builder.html">Builder</a> <span class="text-caption text-muted-foreground">flows/builder.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Marketplace</h3><span class="badge badge-neutral">2</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="marketplace/index.html">Main page</a> <span class="text-caption text-muted-foreground">marketplace/index.html</span></li>
+          <li><a class="text-link hover:underline" href="marketplace/bundle.html">Bundle</a> <span class="text-caption text-muted-foreground">marketplace/bundle.html</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Platform -->
+  <section class="flex flex-col gap-3">
+    <h2 class="text-xs font-bold uppercase text-muted-foreground">Platform</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Knowledge Hub</h3><span class="badge badge-neutral">3</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="knowledge-hub/index.html">Main page</a> <span class="text-caption text-muted-foreground">knowledge-hub/index.html</span></li>
+          <li><a class="text-link hover:underline" href="knowledge-hub/document-viewer.html">Document viewer</a> <span class="text-caption text-muted-foreground">knowledge-hub/document-viewer.html</span></li>
+          <li><a class="text-link hover:underline" href="knowledge-hub/empty.html">Empty</a> <span class="text-caption text-muted-foreground">knowledge-hub/empty.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Vaults</h3><span class="badge badge-neutral">1</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="vaults/index.html">Main page</a> <span class="text-caption text-muted-foreground">vaults/index.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Pulse</h3><span class="badge badge-neutral">6</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="pulse/issues-inbox.html">Issues inbox</a> <span class="text-caption text-muted-foreground">pulse/issues-inbox.html</span></li>
+          <li><a class="text-link hover:underline" href="pulse/overview.html">Overview</a> <span class="text-caption text-muted-foreground">pulse/overview.html</span></li>
+          <li><a class="text-link hover:underline" href="pulse/pull-requests.html">Pull requests</a> <span class="text-caption text-muted-foreground">pulse/pull-requests.html</span></li>
+          <li><a class="text-link hover:underline" href="pulse/runs.html">Runs</a> <span class="text-caption text-muted-foreground">pulse/runs.html</span></li>
+          <li><a class="text-link hover:underline" href="pulse/security.html">Security</a> <span class="text-caption text-muted-foreground">pulse/security.html</span></li>
+          <li><a class="text-link hover:underline" href="pulse/settings.html">Settings</a> <span class="text-caption text-muted-foreground">pulse/settings.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Harness</h3><span class="badge badge-neutral">10</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="harness/audit.html">Audit</a> <span class="text-caption text-muted-foreground">harness/audit.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/connect-apps.html">Connect apps</a> <span class="text-caption text-muted-foreground">harness/connect-apps.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/mcp-tools.html">Mcp tools</a> <span class="text-caption text-muted-foreground">harness/mcp-tools.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/overview.html">Overview</a> <span class="text-caption text-muted-foreground">harness/overview.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/plans.html">Plans</a> <span class="text-caption text-muted-foreground">harness/plans.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/providers.html">Providers</a> <span class="text-caption text-muted-foreground">harness/providers.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/request-limits.html">Request limits</a> <span class="text-caption text-muted-foreground">harness/request-limits.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/requests.html">Requests</a> <span class="text-caption text-muted-foreground">harness/requests.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/smart-routing.html">Smart routing</a> <span class="text-caption text-muted-foreground">harness/smart-routing.html</span></li>
+          <li><a class="text-link hover:underline" href="harness/virtual-keys.html">Virtual keys</a> <span class="text-caption text-muted-foreground">harness/virtual-keys.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Canvas</h3><span class="badge badge-neutral">2</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="canvas/index.html">Main page</a> <span class="text-caption text-muted-foreground">canvas/index.html</span></li>
+          <li><a class="text-link hover:underline" href="canvas/studio.html">Studio</a> <span class="text-caption text-muted-foreground">canvas/studio.html</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Finance -->
+  <section class="flex flex-col gap-3">
+    <h2 class="text-xs font-bold uppercase text-muted-foreground">Finance</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Invoice Management</h3><span class="badge badge-neutral">19</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="invoice/advance-payments.html">Advance payments</a> <span class="text-caption text-muted-foreground">invoice/advance-payments.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/credit-notes.html">Credit notes</a> <span class="text-caption text-muted-foreground">invoice/credit-notes.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/currency-rates.html">Currency rates</a> <span class="text-caption text-muted-foreground">invoice/currency-rates.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/customer-detail.html">Customer detail</a> <span class="text-caption text-muted-foreground">invoice/customer-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/customers.html">Customers</a> <span class="text-caption text-muted-foreground">invoice/customers.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/invoice-create.html">Invoice create</a> <span class="text-caption text-muted-foreground">invoice/invoice-create.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/invoice-detail.html">Invoice detail</a> <span class="text-caption text-muted-foreground">invoice/invoice-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/invoices.html">Invoices</a> <span class="text-caption text-muted-foreground">invoice/invoices.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/payments.html">Payments</a> <span class="text-caption text-muted-foreground">invoice/payments.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/project-detail.html">Project detail</a> <span class="text-caption text-muted-foreground">invoice/project-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/projects.html">Projects</a> <span class="text-caption text-muted-foreground">invoice/projects.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/report-customer-msa.html">Report customer msa</a> <span class="text-caption text-muted-foreground">invoice/report-customer-msa.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/report-customer-revenue.html">Report customer revenue</a> <span class="text-caption text-muted-foreground">invoice/report-customer-revenue.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/report-pending-invoices.html">Report pending invoices</a> <span class="text-caption text-muted-foreground">invoice/report-pending-invoices.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/report-project-revenue.html">Report project revenue</a> <span class="text-caption text-muted-foreground">invoice/report-project-revenue.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/report-project-sow.html">Report project sow</a> <span class="text-caption text-muted-foreground">invoice/report-project-sow.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/report-receivables.html">Report receivables</a> <span class="text-caption text-muted-foreground">invoice/report-receivables.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/reports.html">Reports</a> <span class="text-caption text-muted-foreground">invoice/reports.html</span></li>
+          <li><a class="text-link hover:underline" href="invoice/user-management.html">User management</a> <span class="text-caption text-muted-foreground">invoice/user-management.html</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Talent acquisition -->
+  <section class="flex flex-col gap-3">
+    <h2 class="text-xs font-bold uppercase text-muted-foreground">Talent acquisition</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Talent Assurance</h3><span class="badge badge-neutral">18</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="talent-assurance/application-detail.html">Application detail</a> <span class="text-caption text-muted-foreground">talent-assurance/application-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/applications.html">Applications</a> <span class="text-caption text-muted-foreground">talent-assurance/applications.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/assessments.html">Assessments</a> <span class="text-caption text-muted-foreground">talent-assurance/assessments.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/audit-log.html">Audit log</a> <span class="text-caption text-muted-foreground">talent-assurance/audit-log.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/candidate-detail.html">Candidate detail</a> <span class="text-caption text-muted-foreground">talent-assurance/candidate-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/candidates.html">Candidates</a> <span class="text-caption text-muted-foreground">talent-assurance/candidates.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/dashboard.html">Dashboard</a> <span class="text-caption text-muted-foreground">talent-assurance/dashboard.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/hiring-reports.html">Hiring reports</a> <span class="text-caption text-muted-foreground">talent-assurance/hiring-reports.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/interview-detail.html">Interview detail</a> <span class="text-caption text-muted-foreground">talent-assurance/interview-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/interviews.html">Interviews</a> <span class="text-caption text-muted-foreground">talent-assurance/interviews.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/job-detail.html">Job detail</a> <span class="text-caption text-muted-foreground">talent-assurance/job-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/job-new.html">Job new</a> <span class="text-caption text-muted-foreground">talent-assurance/job-new.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/jobs.html">Jobs</a> <span class="text-caption text-muted-foreground">talent-assurance/jobs.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/my-interviews.html">My interviews</a> <span class="text-caption text-muted-foreground">talent-assurance/my-interviews.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/report-detail.html">Report detail</a> <span class="text-caption text-muted-foreground">talent-assurance/report-detail.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/reports.html">Reports</a> <span class="text-caption text-muted-foreground">talent-assurance/reports.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/roles.html">Roles</a> <span class="text-caption text-muted-foreground">talent-assurance/roles.html</span></li>
+          <li><a class="text-link hover:underline" href="talent-assurance/settings.html">Settings</a> <span class="text-caption text-muted-foreground">talent-assurance/settings.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Employee referrals</h3><span class="badge badge-neutral">1</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="employee-referrals/index.html">Main page</a> <span class="text-caption text-muted-foreground">employee-referrals/index.html</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin & account -->
+  <section class="flex flex-col gap-3">
+    <h2 class="text-xs font-bold uppercase text-muted-foreground">Admin & account</h2>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Insurance</h3><span class="badge badge-neutral">9</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="insurance/activity-log.html">Activity log</a> <span class="text-caption text-muted-foreground">insurance/activity-log.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/audit-log.html">Audit log</a> <span class="text-caption text-muted-foreground">insurance/audit-log.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/configuration.html">Configuration</a> <span class="text-caption text-muted-foreground">insurance/configuration.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/email-templates.html">Email templates</a> <span class="text-caption text-muted-foreground">insurance/email-templates.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/enrollment-cycle.html">Enrollment cycle</a> <span class="text-caption text-muted-foreground">insurance/enrollment-cycle.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/financials.html">Financials</a> <span class="text-caption text-muted-foreground">insurance/financials.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/new-joiners.html">New joiners</a> <span class="text-caption text-muted-foreground">insurance/new-joiners.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/overview.html">Overview</a> <span class="text-caption text-muted-foreground">insurance/overview.html</span></li>
+          <li><a class="text-link hover:underline" href="insurance/premium-updates.html">Premium updates</a> <span class="text-caption text-muted-foreground">insurance/premium-updates.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">My Profile</h3><span class="badge badge-neutral">3</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="profile/insurance-enrollment.html">Insurance enrollment</a> <span class="text-caption text-muted-foreground">profile/insurance-enrollment.html</span></li>
+          <li><a class="text-link hover:underline" href="profile/insurance.html">Insurance</a> <span class="text-caption text-muted-foreground">profile/insurance.html</span></li>
+          <li><a class="text-link hover:underline" href="profile/overview.html">Overview</a> <span class="text-caption text-muted-foreground">profile/overview.html</span></li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between"><h3 class="text-title-sm font-semibold">Settings</h3><span class="badge badge-neutral">2</span></div>
+        <ul class="flex flex-col gap-1 text-body-sm">
+          <li><a class="text-link hover:underline" href="settings/appearance.html">Appearance</a> <span class="text-caption text-muted-foreground">settings/appearance.html</span></li>
+          <li><a class="text-link hover:underline" href="settings/integration.html">Integration</a> <span class="text-caption text-muted-foreground">settings/integration.html</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  const root = document.documentElement;
+  const setTheme = (t) => { root.classList.remove('light', 'dark'); root.classList.add(t); root.style.colorScheme = t; localStorage.setItem('aziron-mock-theme', t); };
+  setTheme(localStorage.getItem('aziron-mock-theme') || 'light');
+  document.getElementById('theme-toggle').addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark'));
+</script>
+</body>
+</html>

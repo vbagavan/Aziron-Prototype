@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aziron — Page not found</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/aziron-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind (Play CDN) + this page's own theme config ============ -->
+<script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
+<script>
+  const withAlpha = (v) => ({ opacityValue }) =>
+    opacityValue !== undefined ? `oklch(from ${v} l c h / ${opacityValue})` : `oklch(from ${v} l c h / alpha)`;
+  const pair = (n, extra = {}) => ({ DEFAULT: withAlpha(`var(--${n})`), foreground: withAlpha(`var(--${n}-foreground)`), ...extra });
+  const typeScale = {
+    caption: ['0.75rem', { lineHeight: '1rem' }], overline: ['0.75rem', { lineHeight: '1rem' }],
+    'body-sm': ['0.875rem', { lineHeight: '1.25rem' }], label: ['0.875rem', { lineHeight: '1.25rem' }],
+    body: ['1rem', { lineHeight: '1.5rem' }], 'title-sm': ['1.125rem', { lineHeight: '1.75rem' }],
+    title: ['1.25rem', { lineHeight: '1.75rem' }], 'page-title': ['1.5rem', { lineHeight: '2rem' }],
+    metric: ['1.5rem', { lineHeight: '2rem' }], display: ['1.875rem', { lineHeight: '2.25rem' }],
+    'mono-sm': ['0.75rem', { lineHeight: '1rem' }],
+  };
+  tailwind.config = {
+    darkMode: ['class'],
+    theme: { extend: {
+      fontFamily: { sans: ['var(--font-sans)'], mono: ['var(--font-mono)'] },
+      fontSize: { ...typeScale, 'az-2xl': typeScale['page-title'] },
+      zIndex: { 29: '29', 30: '30', 50: '50' },
+      borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      colors: {
+        identity: Object.fromEntries(['blue','teal','violet','orange','rose','cyan','indigo','green','fuchsia','amber'].map((n) => [n, pair(`identity-${n}`)])),
+        background: withAlpha('var(--background)'), foreground: withAlpha('var(--foreground)'),
+        card: pair('card'), popover: pair('popover'),
+        primary: pair('primary', { text: withAlpha('var(--primary-text)'), subtle: withAlpha('var(--primary-subtle)') }),
+        link: { DEFAULT: withAlpha('var(--link)'), subtle: withAlpha('var(--link-subtle)') },
+        terminal: pair('terminal'),
+        secondary: pair('secondary'), muted: pair('muted'),
+        accent: pair('accent', { violet: withAlpha('var(--accent-violet)'), subtle: withAlpha('var(--accent-subtle)') }),
+        success: pair('success', { subtle: withAlpha('var(--success-subtle)'), 'subtle-hover': withAlpha('var(--success-subtle-hover)'), faint: withAlpha('var(--success-faint)') }),
+        info: pair('info', { subtle: withAlpha('var(--info-subtle)'), faint: withAlpha('var(--info-faint)') }),
+        warning: pair('warning', { subtle: withAlpha('var(--warning-subtle)'), 'subtle-hover': withAlpha('var(--warning-subtle-hover)'), faint: withAlpha('var(--warning-faint)'), strong: withAlpha('var(--warning-strong)'), 'strong-subtle': withAlpha('var(--warning-strong-subtle)') }),
+        destructive: pair('destructive', { text: withAlpha('var(--destructive-text)'), subtle: withAlpha('var(--destructive-subtle)'), wash: 'var(--destructive-wash)' }),
+        border: withAlpha('var(--border)'), input: withAlpha('var(--input)'), ring: withAlpha('var(--ring)'),
+        chart: { 1: withAlpha('var(--chart-1)'), 2: withAlpha('var(--chart-2)'), 3: withAlpha('var(--chart-3)'), 4: withAlpha('var(--chart-4)'), 5: withAlpha('var(--chart-5)') },
+        sidebar: {
+          DEFAULT: withAlpha('var(--sidebar)'), foreground: withAlpha('var(--sidebar-foreground)'),
+          primary: withAlpha('var(--sidebar-primary)'), 'primary-foreground': withAlpha('var(--sidebar-primary-foreground)'),
+          accent: withAlpha('var(--sidebar-accent)'), 'accent-foreground': withAlpha('var(--sidebar-accent-foreground)'),
+          border: withAlpha('var(--sidebar-border)'), ring: withAlpha('var(--sidebar-ring)'),
+        },
+      },
+    } },
+  };
+</script>
+
+<!-- ============ Theme tokens (light + dark), copied from the app ============ -->
+<style>
+:root {
+--radius: 0.5rem; --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --font-mono:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+monospace; --color-emerald-500: oklch(0.7044 0.1682 162.48);
+}
+.light,
+.dark,
+.graphite,
+.graphite-dark,
+.orange,
+.orange-dark,
+.amethyst,
+.amethyst-dark {
+--success-subtle-hover: color-mix(in srgb, var(--success) 10%, var(--success-subtle)); --warning-subtle-hover: color-mix(in srgb, var(--warning) 10%, var(--warning-subtle)); --success-faint: color-mix(in srgb, var(--success) 5%, var(--card)); --warning-faint: color-mix(in srgb, var(--warning) 5%, var(--card)); --info-faint: color-mix(in srgb, var(--info) 5%, var(--card)); --link-subtle: color-mix(in srgb, var(--link) 15%, var(--card));
+}
+.light,
+.graphite,
+.orange,
+.amethyst {
+--identity-blue: #bfdbfe; --identity-blue-foreground: #1e3a8a; --identity-teal: #99f6e4; --identity-teal-foreground: #134e4a; --identity-violet: #ddd6fe; --identity-violet-foreground: #4c1d95; --identity-orange: #fed7aa; --identity-orange-foreground: #7c2d12; --identity-rose: #fecdd3; --identity-rose-foreground: #881337; --identity-cyan: #a5f3fc; --identity-cyan-foreground: #164e63; --identity-indigo: #c7d2fe; --identity-indigo-foreground: #312e81; --identity-green: #bbf7d0; --identity-green-foreground: #14532d; --identity-fuchsia: #f5d0fe; --identity-fuchsia-foreground: #701a75; --identity-amber: #fde68a; --identity-amber-foreground: #78350f;
+}
+.dark,
+.graphite-dark,
+.orange-dark,
+.amethyst-dark {
+--identity-blue: #1e3a8a; --identity-blue-foreground: #bfdbfe; --identity-teal: #134e4a; --identity-teal-foreground: #99f6e4; --identity-violet: #4c1d95; --identity-violet-foreground: #ddd6fe; --identity-orange: #7c2d12; --identity-orange-foreground: #fed7aa; --identity-rose: #881337; --identity-rose-foreground: #fecdd3; --identity-cyan: #164e63; --identity-cyan-foreground: #a5f3fc; --identity-indigo: #312e81; --identity-indigo-foreground: #c7d2fe; --identity-green: #14532d; --identity-green-foreground: #bbf7d0; --identity-fuchsia: #701a75; --identity-fuchsia-foreground: #f5d0fe; --identity-amber: #78350f; --identity-amber-foreground: #fde68a;
+}
+.light {
+--background: oklch(0.984 0.003 248); --foreground: oklch(0.208 0.04 266); --card: oklch(1 0 0); --card-foreground: var(--foreground); --popover: oklch(1 0 0); --popover-foreground: var(--foreground); --muted: oklch(0.968 0.007 248); --muted-foreground: #5b6b80; --accent: #f1f5f9; --accent-foreground: var(--foreground); --border: oklch(0.929 0.013 255); --input: #76849a; --ring: oklch(0.511 0.262 269.3); --primary: oklch(0.511 0.262 269.3); --primary-foreground: oklch(0.985 0.002 248); --secondary: #e2e8f0; --secondary-foreground: var(--foreground); --destructive: #b91c1c; --destructive-foreground: #ffffff; --sidebar: oklch(0.965 0.004 248); --sidebar-foreground: oklch(0.25 0.02 264); --sidebar-primary: oklch(0.511 0.262 269.3); --sidebar-primary-foreground: oklch(1 0 0); --sidebar-accent: oklch(0.91 0.01 252); --sidebar-accent-foreground: oklch(0.145 0.04 266); --sidebar-border: oklch(0.91 0.01 252); --sidebar-ring: oklch(0.511 0.262 269.3); --chart-1: oklch(0.882 0.057 254); --chart-2: oklch(0.809 0.096 252); --chart-3: oklch(0.714 0.143 255); --chart-4: oklch(0.623 0.188 260); --chart-5: oklch(0.511 0.262 269); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(210 20% 95%); --custom-focus: oklch(0.511 0.262 269.3 / 0.35); --custom-destructive-focus: oklch(0.579 0.214 27.3 / 0.4); --custom-bg-input-30: oklch(1 0 0); --custom-bg-input-50: oklch(0.97 0 0); --custom-bg-input-80: oklch(0.922 0 0); --custom-bg-primary-10: oklch(0.145 0 0 / 0.05); --custom-dark-input: oklch(1 0 0 / 0); --custom-border-subtle: oklch(0 0 0 / 0.05); --opacity-30: oklch(1 0 0 / 0.7); --opacity-50: oklch(1 0 0 / 0.5); --opacity-80: oklch(1 0 0 / 0.2); --opacity-90: oklch(1 0 0 / 0.1); --opacity-100: oklch(1 0 0 / 0); --success: #056b40; --success-foreground: oklch(0.979 0.022 160); --success-ring: oklch(0.896 0.089 158); --warning: #93370d; --warning-foreground: oklch(0.985 0.02 92); --warning-ring: oklch(0.911 0.111 90); --info: #075985; --info-foreground: oklch(0.977 0.013 237); --info-ring: oklch(0.901 0.057 231); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.6787 0.1638 42.9937); --timeline-running-bg: oklch(0.5394 0.1562 42.9937 / 0.15); --radius: 0.5rem; --font-serif: 'Playfair Display', ui-serif, Georgia, serif; --shadow-x: 0px; --shadow-y: 5px; --shadow-blur: 10px; --shadow-spread: -2px; --shadow-color: #000000; --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04); --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.06); --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.06), 0 1px 3px 0 hsl(0 0% 0% / 0.08); --shadow-md: 0 2px 4px -1 hsl(0 0% 0% / 0.06), 0 4px 6px -1 hsl(0 0% 0% / 0.08); --shadow-lg: 0 4px 6px -2 hsl(0 0% 0% / 0.05), 0 10px 15px -3 hsl(0 0% 0% / 0.08); --shadow-xl: 0 8px 10px -4 hsl(0 0% 0% / 0.06), 0 20px 25px -5 hsl(0 0% 0% / 0.08); --shadow-2xl: 0 12px 32px -8 hsl(0 0% 0% / 0.12); --shadow: var(--shadow-sm); --az-primary: oklch(0.5461 0.2152 262.8809); --az-secondary: hsl(213 22.8% 17.3%); --br-az-primary: hsl(210 6.7% 23.9%); --success-subtle: #ecfdf3; --warning-subtle: #fffaeb; --warning-strong: #9a3412; --warning-strong-subtle: #fff7ed; --provider-google: #3f6212; --provider-google-subtle: #f7fee7; --info-subtle: #f0f9ff; --accent-violet: #6d28d9; --accent-subtle: #f5f3ff; --destructive-text: #b91c1c; --destructive-subtle: #fef2f2; --destructive-wash: color-mix(in oklch, var(--destructive-text) 3%, transparent); --link: #3443f9; --primary-text: #3443f9; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+.dark {
+--background: oklch(0.2101 0.0318 264.6645); --foreground: oklch(0.9842 0.0034 247.8575); --card: oklch(0.2297 0.032 260.004); --card-foreground: var(--foreground); --popover: oklch(0.2298 0.0321 260.3528); --popover-foreground: var(--foreground); --primary: oklch(0.5461 0.2152 262.8809); --primary-foreground: oklch(0.9842 0.0034 247.8575); --secondary: oklch(0.2781 0.0296 256.8479); --secondary-foreground: var(--foreground); --muted: oklch(0.2077 0.0398 265.7549); --muted-foreground: #a3b3c7; --accent: #1e293b; --accent-foreground: var(--foreground); --destructive: #f87171; --destructive-foreground: #450a0a; --border: oklch(0.3174 0.0358 256.8536); --input: #77869b; --ring: oklch(0.7137 0.1434 254.624); --font-serif: Playfair Display; --chart-2: oklch(0.8091 0.0956 251.8128); --chart-1: oklch(0.8823 0.0571 254.1284); --chart-3: oklch(0.7137 0.1434 254.624); --chart-4: oklch(0.6231 0.188 259.8145); --chart-5: oklch(0.5461 0.2152 262.8809); --sidebar: oklch(0.1757 0.0359 263.9859); --sidebar-background: oklch(0.1757 0.0359 263.9859); --sidebar-foreground: oklch(0.9276 0.0058 264.5313); --sidebar-primary: oklch(0.5461 0.2152 262.8809); --sidebar-primary-foreground: oklch(0.9842 0.0034 247.8575); --sidebar-accent: oklch(0.4882 0.2172 264.3763); --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855); --sidebar-border: oklch(0.3171 0.0353 255.3468); --sidebar-ring: oklch(0.5461 0.2152 262.8809); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(225 14% 18%); --opacity-30: oklch(0 0 0 / 0.699999988079071); --opacity-50: oklch(0 0 0 / 0.5); --opacity-80: oklch(0 0 0 / 0.20000000298023224); --opacity-90: oklch(0 0 0 / 0.10000000149011612); --opacity-100: oklch(0 0 0 / 0); --shadow: oklch(0 0 0 / 0.10000000149011612); --shadow-2xs: oklch(0 0 0 / 0.10000000149011612); --shadow-xs: oklch(0 0 0 / 0.10000000149011612); --shadow-sm: oklch(0 0 0 / 0.10000000149011612); --shadow-md: oklch(0 0 0 / 0.10000000149011612); --shadow-lg: oklch(0 0 0 / 0.10000000149011612); --shadow-xl: oklch(0 0 0 / 0.10000000149011612); --shadow-2xl: oklch(0 0 0 / 0.10000000149011612); --custom-focus: oklch(0.8711 0.0055 286.286 / 0.5); --custom-destructive-focus: oklch(0.3958 0.1331 25.723 / 0.4000000059604645); --custom-bg-input-30: oklch(1 0 89.8756 / 0.04500000178813934); --custom-bg-input-50: oklch(1 0 89.8756 / 0.09000000357627869); --custom-bg-input-80: oklch(1 0 89.8756 / 0.13500000536441803); --custom-bg-primary-10: oklch(1 0 89.8756 / 0.10000000149011612); --custom-dark-input: oklch(1 0 89.8756 / 0.15000000596046448); --custom-border-subtle: oklch(1 0 89.8756 / 0.10000000149011612); --success: #34d399; --success-foreground: oklch(0.2664 0.0628 152.9343); --success-ring: oklch(0.6271 0.1699 149.2138); --warning: #fbbf24; --warning-foreground: oklch(0.2161 0.0061 56.0434); --warning-ring: oklch(0.5553 0.1455 48.9975); --info: #38bdf8; --info-foreground: oklch(0.2935 0.0632 243.1571); --info-ring: oklch(0.5 0.1193 242.749); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.8686 0.1647 70.0804); --timeline-running-bg: oklch(0.7686 0.1647 70.0804 / 0.15); --az-accent: hsl(210 20% 7%); --tx-az-primary: hsl(210 40% 90%); --tx-az-primary-10: hsl(210 40% 98%); --radius: 0.5rem; --success-subtle: #123b2e; --warning-subtle: #43300b; --warning-strong: #fdba74; --warning-strong-subtle: #431f0d; --provider-google: #bef264; --provider-google-subtle: #283b12; --info-subtle: #102f43; --accent-violet: #c4b5fd; --accent-subtle: #30234d; --destructive-text: #fca5a5; --destructive-subtle: #471a1f; --destructive-wash: color-mix(in oklch, var(--destructive-text) 6%, transparent); --link: #8b9cff; --primary-text: #8b9cff; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+* { scrollbar-width: thin; scrollbar-color: var(--muted) var(--secondary); }
+html, body { height: 100%; }
+</style>
+
+<!-- ============ This page's component classes (edit freely; nothing is shared) ============ -->
+<style type="text/tailwindcss">
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+  }
+  @layer components {
+    /* sidebar */
+    .sb-label { @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-bold text-muted-foreground; }
+    .sb-btn { @apply flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span:last-child]:truncate; }
+    .sb-chevron { @apply absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .sb-sub { @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5; }
+    .sb-sub-btn { @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>span]:truncate; }
+    /* shadcn primitives used on this page */
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0; }
+    .btn-default { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .btn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-sm hover:opacity-85; }
+    .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .btn-destructive { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+    .btn-link { @apply text-link underline-offset-4 hover:underline; }
+    .btn-md { @apply h-9 px-4 py-2; }
+    .btn-sm { @apply h-8 rounded-md px-3 text-caption; }
+    .btn-lg { @apply h-10 rounded-md px-8; }
+    .btn-icon { @apply h-9 w-9; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-body shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-body-sm; }
+    .label { @apply text-label font-medium; }
+    .card { @apply rounded-xl border bg-card text-card-foreground shadow; }
+    .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium; }
+    .badge-success { @apply border-success/30 bg-success-subtle text-success; }
+    .badge-warning { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .badge-danger { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .badge-info { @apply border-info/30 bg-info-subtle text-info; }
+    .badge-neutral { @apply border-border bg-muted text-muted-foreground; }
+    .badge-accent { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .tabs-list { @apply inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground; }
+    .tabs-trigger { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-label font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow; }
+    .menu { @apply z-[400] min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md; }
+    .menu-item { @apply relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .dialog-overlay { @apply fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm; }
+    .dialog { @apply fixed left-1/2 top-1/2 z-[300] flex max-h-[95%] w-[90%] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-lg border border-border bg-background p-6 text-body-sm shadow-lg md:w-[80%] lg:w-[65%]; }
+  }
+  /* collapsed (icon) sidebar */
+  #sidebar[data-collapsible="icon"] .sb-hide { display: none; }
+  #sidebar[data-collapsible="icon"] .sb-label { margin-top: -2rem; opacity: 0; }
+  #sidebar[data-collapsible="icon"] .sb-btn { width: 2rem; height: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+
+<!-- data-nav-active = which sidebar entry is highlighted on this page (see data-nav on the links) -->
+<body data-nav-active="">
+<div class="flex h-svh min-h-svh w-full overflow-hidden" style="--sidebar-width:15rem;--sidebar-width-icon:3rem">
+
+  <!-- ====================== SIDEBAR ====================== -->
+  <aside id="sidebar" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="">
+    <div class="relative w-[--sidebar-width] bg-transparent transition-[width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon]"></div>
+    <div class="fixed inset-y-0 left-0 z-29 hidden h-svh w-[--sidebar-width] border-sidebar-border bg-sidebar transition-[left,right,width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon] md:flex">
+      <div class="flex h-full w-full flex-col bg-sidebar">
+
+        <!-- logo -->
+        <div class="flex flex-col gap-2 p-2">
+          <a href="../dashboard/index.html" aria-label="Go to dashboard" class="flex items-center justify-center gap-2 py-1">
+            <img src="../assets/aziron-logo.gif" alt="Aziron logo" class="h-8 w-8">
+            <img src="../assets/aziron-label-dark.svg" alt="Aziron" class="sb-hide h-6 w-[100px] dark:hidden">
+            <img src="../assets/aziron-label-white.svg" alt="Aziron" class="sb-hide hidden h-6 w-[100px] dark:block">
+          </a>
+        </div>
+
+        <!-- navigation -->
+        <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2 group-data-[collapsible=icon]:overflow-visible" style="scrollbar-gutter:stable">
+
+          <div class="relative flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">HOME</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="dashboard" href="../dashboard/index.html"><i data-lucide="sparkles"></i><span class="sb-hide">Dashboard</span></a></li>
+              <li><a class="sb-btn" data-nav="agents" href="../agents/index.html"><i data-lucide="bot"></i><span class="sb-hide">Agents</span></a></li>
+              <li><a class="sb-btn" data-nav="flows" href="../flows/index.html"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.85" class="h-4 w-4"><path d="M6.28582 3.42855C6.28582 3.16556 6.07263 2.95236 5.80964 2.95236H3.42873C3.16574 2.95236 2.95255 3.16556 2.95255 3.42855V6.05034C2.95273 6.31317 3.16585 6.52652 3.42873 6.52652H5.80964C6.07252 6.52652 6.28564 6.31317 6.28582 6.05034V3.42855ZM7.23819 6.05034C7.23801 6.83915 6.59849 7.47889 5.80964 7.47889H3.42873C2.63988 7.47889 2.00036 6.83915 2.00018 6.05034V3.42855C2.00018 2.63958 2.63977 2 3.42873 2H5.80964C6.59861 2 7.23819 2.63958 7.23819 3.42855V6.05034Z"/><path d="M21.0475 17.9497C21.0475 17.6867 20.8343 17.4735 20.5713 17.4735H18.1904C17.9274 17.4735 17.7142 17.6867 17.7142 17.9497V20.5715C17.7144 20.8343 17.9275 21.0476 18.1904 21.0476H20.5713C20.8342 21.0476 21.0473 20.8343 21.0475 20.5715V17.9497ZM21.9998 20.5715C21.9997 21.3603 21.3602 22 20.5713 22H18.1904C17.4015 22 16.762 21.3603 16.7618 20.5715V17.9497C16.7618 17.1607 17.4014 16.5211 18.1904 16.5211H20.5713C21.3603 16.5211 21.9998 17.1607 21.9998 17.9497V20.5715Z"/><path d="M13.6667 10.6891C13.6667 10.4261 13.4535 10.2129 13.1905 10.2129H10.8096C10.5466 10.2129 10.3334 10.4261 10.3334 10.6891V13.3109C10.3336 13.5737 10.5467 13.7871 10.8096 13.7871H13.1905C13.4533 13.7871 13.6665 13.5737 13.6667 13.3109V10.6891ZM14.619 13.3109C14.6188 14.0997 13.9793 14.7394 13.1905 14.7394H10.8096C10.0207 14.7394 9.38119 14.0997 9.38101 13.3109V10.6891C9.38101 9.90014 10.0206 9.26056 10.8096 9.26056H13.1905C13.9794 9.26056 14.619 9.90014 14.619 10.6891V13.3109Z"/><path d="M21.0475 11.0079V5.59595C21.0475 5.33296 20.8343 5.11977 20.5713 5.11977H7.23819V4.1674H20.5713C21.3603 4.1674 21.9998 4.80699 21.9998 5.59595V11.0079C21.9998 11.7968 21.3602 12.4364 20.5713 12.4364H16.0076V11.4841H20.5713C20.8342 11.4841 21.0474 11.2708 21.0475 11.0079Z"/><path d="M16.8255 10.3163C17.0179 10.1371 17.3196 10.1481 17.4989 10.3405C17.6781 10.5329 17.6671 10.8346 17.4747 11.0138L16.4684 11.9504L17.4784 12.9102C17.6687 13.0912 17.6767 13.392 17.4961 13.5826C17.315 13.7733 17.0134 13.7813 16.8227 13.6003L15.0789 11.9448L16.8255 10.3163Z"/><path d="M14.7218 18.0797C14.5293 17.9005 14.2277 17.9115 14.0484 18.1039C13.8692 18.2963 13.8802 18.598 14.0726 18.7773L15.0789 19.7138L14.0689 20.6736C13.8786 20.8546 13.8706 21.1554 14.0512 21.346C14.2323 21.5367 14.5338 21.5447 14.7246 21.3637L16.4684 19.7082L14.7218 18.0797Z"/><path d="M2.00018 18.7714V12.9289C2.00018 12.1399 2.63976 11.5003 3.42873 11.5003H9.62747V12.4527H3.42873C3.16574 12.4527 2.95255 12.6659 2.95255 12.9289V18.7714C2.95269 19.0343 3.16583 19.2476 3.42873 19.2476H15.7732V20.2H3.42873C2.63985 20.2 2.00032 19.5603 2.00018 18.7714Z"/></svg><span class="sb-hide">Flows</span></a></li>
+              <li><a class="sb-btn" data-nav="marketplace" href="../marketplace/index.html"><i data-lucide="store"></i><span class="sb-hide">Marketplace</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">PLATFORM</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="knowledge-hub" href="../knowledge-hub/index.html"><i data-lucide="brain"></i><span class="sb-hide">Knowledge Hub</span></a></li>
+              <li><a class="sb-btn" data-nav="vaults" href="../vaults/index.html"><i data-lucide="vault"></i><span class="sb-hide">Vaults</span></a></li>
+              <li class="relative" data-group="pulse">
+                <a class="sb-btn" data-nav="pulse" href="../pulse/pull-requests.html"><i data-lucide="radio-tower"></i><span class="sb-hide">Pulse</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Pulse" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="pulse/pull-requests" href="../pulse/pull-requests.html"><span>Pull requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/overview" href="../pulse/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/runs" href="../pulse/runs.html"><span>Runs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/security" href="../pulse/security.html"><span>Security</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/settings" href="../pulse/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li class="relative" data-group="harness">
+                <a class="sb-btn" data-nav="harness" href="../harness/overview.html"><i data-lucide="waypoints"></i><span class="sb-hide">Harness</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Harness" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="harness/overview" href="../harness/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/requests" href="../harness/requests.html"><span>Requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/virtual-keys" href="../harness/virtual-keys.html"><span>Virtual keys</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/plans" href="../harness/plans.html"><span>Plans</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/providers" href="../harness/providers.html"><span>Providers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/mcp-tools" href="../harness/mcp-tools.html"><span>MCP tools</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/request-limits" href="../harness/request-limits.html"><span>Request limits</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/connect-apps" href="../harness/connect-apps.html"><span>Connect apps</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/smart-routing" href="../harness/smart-routing.html"><span>Smart routing</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/audit" href="../harness/audit.html"><span>Audit</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="canvas" href="../canvas/index.html"><i data-lucide="layout-dashboard"></i><span class="sb-hide">Canvas</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">FINANCE</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="invoice">
+                <a class="sb-btn" data-nav="invoice" href="../invoice/reports.html"><i data-lucide="book-text"></i><span class="sb-hide">Invoice Management</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Invoice Management" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="invoice/reports" href="../invoice/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/invoices" href="../invoice/invoices.html"><span>Invoices</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/payments" href="../invoice/payments.html"><span>Payments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/credit-notes" href="../invoice/credit-notes.html"><span>Credit Notes</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/customers" href="../invoice/customers.html"><span>Customers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/projects" href="../invoice/projects.html"><span>Projects</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/currency-rates" href="../invoice/currency-rates.html"><span>Currency Rates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/user-management" href="../invoice/user-management.html"><span>User Management</span></a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">TALENT ACQUISITION</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="talent-assurance">
+                <a class="sb-btn" data-nav="talent-assurance" href="../talent-assurance/dashboard.html"><i data-lucide="book-text"></i><span class="sb-hide">Talent Assurance</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Talent Assurance" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/dashboard" href="../talent-assurance/dashboard.html"><span>Dashboard</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/jobs" href="../talent-assurance/jobs.html"><span>Jobs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/candidates" href="../talent-assurance/candidates.html"><span>Candidates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/interviews" href="../talent-assurance/interviews.html"><span>Interviews</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/assessments" href="../talent-assurance/assessments.html"><span>Assessments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/reports" href="../talent-assurance/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/audit-log" href="../talent-assurance/audit-log.html"><span>Audit log</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/settings" href="../talent-assurance/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="employee-referrals" href="../employee-referrals/index.html"><i data-lucide="users-round"></i><span class="sb-hide">Employee referrals</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">SUPPORT</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" href="#" title="Opens the support channel in Microsoft Teams"><i data-lucide="life-buoy"></i><span class="sb-hide">Support</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">ADMIN</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="insurance" href="../insurance/overview.html"><i data-lucide="shield"></i><span class="sb-hide">Insurance</span></a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- user menu -->
+        <div class="relative z-30 flex flex-col gap-2 bg-sidebar p-2">
+          <div id="user-menu" class="menu absolute bottom-full left-2 mb-1 w-56" hidden>
+            <a class="menu-item" href="../profile/overview.html"><i data-lucide="user"></i>My Profile</a>
+            <a class="menu-item" href="../settings/appearance.html"><i data-lucide="settings"></i>Settings</a>
+            <div class="-mx-1 my-1 h-px bg-muted"></div>
+            <a class="menu-item" href="../system/sign-out-confirm.html"><i data-lucide="log-out"></i>Sign out</a>
+          </div>
+          <button type="button" class="sb-btn h-auto px-2 py-2" data-toggle="#user-menu">
+            <i data-lucide="user-round"></i>
+            <div class="sb-hide grid flex-1 text-left leading-tight">
+              <span class="truncate text-sm font-medium">System Administrator</span>
+              <span class="truncate text-xs text-sidebar-foreground/70">admin@example.com</span>
+            </div>
+            <i data-lucide="chevron-up" class="sb-hide ml-auto"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================== MAIN ====================== -->
+  <main class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+    <div class="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+
+      <!-- top bar -->
+      <header class="flex flex-col gap-1 border-b bg-card px-4 py-2 sm:flex-row sm:justify-between sm:pr-4">
+        <div class="flex w-full">
+          <div class="flex flex-1 items-center gap-3">
+            <button type="button" id="sidebar-toggle" aria-label="Collapse sidebar" class="btn btn-ghost h-9 w-9 rounded-lg bg-background text-muted-foreground hover:text-foreground">
+              <i data-lucide="panel-left-close" data-when="expanded"></i>
+              <i data-lucide="panel-left-open" data-when="collapsed" hidden></i>
+            </button>
+            <!-- breadcrumb (leave empty on pages that have none) -->
+            <ol class="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
+              <!-- <li class="inline-flex items-center gap-1.5"><a class="hover:underline" href="#">Parent</a></li>
+                   <li><i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></li>
+                   <li class="font-normal text-foreground">Current</li> -->
+            </ol>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="theme-toggle" aria-label="Switch theme" class="btn btn-ghost h-9 w-9 rounded-full">
+              <i data-lucide="sun" class="dark:hidden"></i>
+              <i data-lucide="moon" class="hidden dark:block"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- page content -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div class="flex min-h-0 flex-1 overflow-hidden">
+          <div id="page" class="min-w-0 flex-1 overflow-y-auto">
+
+            <!-- ============ PAGE CONTENT STARTS ============ -->
+            <!-- 404: shown for any route the app does not know -->
+            <section class="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-center gap-6 py-20 text-center">
+              <div class="space-y-3">
+                <p class="text-sm font-semibold uppercase tracking-widest text-muted-foreground">404</p>
+                <h1 class="text-4xl font-bold text-foreground">Page not found</h1>
+                <p class="text-muted-foreground">
+                  The page you are looking for might have been removed, had its name changed, or is
+                  temporarily unavailable.
+                </p>
+              </div>
+              <a href="../dashboard/index.html" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">
+                Go back home
+              </a>
+            </section>
+            <!-- ============ PAGE CONTENT ENDS ============ -->
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ Icons + this page's behaviour ============ -->
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  const root = document.documentElement, sidebar = document.getElementById('sidebar');
+
+  // theme (remembered between mockup pages)
+  const setTheme = (t) => { root.classList.remove('light', 'dark'); root.classList.add(t); root.style.colorScheme = t; localStorage.setItem('aziron-mock-theme', t); };
+  setTheme(localStorage.getItem('aziron-mock-theme') || 'light');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark'));
+
+  // sidebar collapse (remembered between mockup pages)
+  const setSidebar = (open) => {
+    if (!sidebar) return;
+    sidebar.dataset.state = open ? 'expanded' : 'collapsed';
+    sidebar.dataset.collapsible = open ? '' : 'icon';
+    document.querySelectorAll('#sidebar-toggle [data-when]').forEach((i) => (i.hidden = i.dataset.when !== (open ? 'expanded' : 'collapsed')));
+    localStorage.setItem('aziron-mock-sidebar', open ? '1' : '0');
+  };
+  setSidebar(localStorage.getItem('aziron-mock-sidebar') !== '0');
+  document.getElementById('sidebar-toggle')?.addEventListener('click', () => setSidebar(sidebar.dataset.state !== 'expanded'));
+
+  // highlight the current sidebar entry and open its group
+  const active = document.body.dataset.navActive || '';
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    const n = a.dataset.nav;
+    if (n === active || n === active.split('/')[0]) a.dataset.active = 'true';
+  });
+  const openSub = (li, open) => { const ul = li.querySelector('.sb-sub'); if (!ul) return; ul.hidden = !open; li.querySelector('[data-toggle-sub]')?.classList.toggle('rotate-90', open); };
+  document.querySelectorAll('[data-group]').forEach((li) => openSub(li, li.dataset.group === active.split('/')[0]));
+  document.querySelectorAll('[data-toggle-sub]').forEach((b) => b.addEventListener('click', () => { const li = b.closest('[data-group]'); openSub(li, li.querySelector('.sb-sub').hidden); }));
+
+  // generic helpers: data-toggle="#id" shows/hides, data-tab="name" switches [data-tab-panel]
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) { const el = document.querySelector(t.dataset.toggle); if (el) el.hidden = !el.hidden; return; }
+    const tab = e.target.closest('[data-tab]');
+    if (tab) {
+      const scope = tab.closest('[data-tabs]') || document;
+      scope.querySelectorAll('[data-tab]').forEach((x) => (x.dataset.state = x === tab ? 'active' : 'inactive'));
+      scope.querySelectorAll('[data-tab-panel]').forEach((p) => (p.hidden = p.dataset.tabPanel !== tab.dataset.tab));
+    }
+  });
+</script>
+</body>
+</html>

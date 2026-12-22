@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aziron — Pulse · Runs</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/aziron-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind (Play CDN) + this page's own theme config ============ -->
+<script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
+<script>
+  const withAlpha = (v) => ({ opacityValue }) =>
+    opacityValue !== undefined ? `oklch(from ${v} l c h / ${opacityValue})` : `oklch(from ${v} l c h / alpha)`;
+  const pair = (n, extra = {}) => ({ DEFAULT: withAlpha(`var(--${n})`), foreground: withAlpha(`var(--${n}-foreground)`), ...extra });
+  const typeScale = {
+    caption: ['0.75rem', { lineHeight: '1rem' }], overline: ['0.75rem', { lineHeight: '1rem' }],
+    'body-sm': ['0.875rem', { lineHeight: '1.25rem' }], label: ['0.875rem', { lineHeight: '1.25rem' }],
+    body: ['1rem', { lineHeight: '1.5rem' }], 'title-sm': ['1.125rem', { lineHeight: '1.75rem' }],
+    title: ['1.25rem', { lineHeight: '1.75rem' }], 'page-title': ['1.5rem', { lineHeight: '2rem' }],
+    metric: ['1.5rem', { lineHeight: '2rem' }], display: ['1.875rem', { lineHeight: '2.25rem' }],
+    'mono-sm': ['0.75rem', { lineHeight: '1rem' }],
+  };
+  tailwind.config = {
+    darkMode: ['class'],
+    theme: { extend: {
+      boxShadow: { xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)' },
+      fontFamily: { sans: ['var(--font-sans)'], mono: ['var(--font-mono)'] },
+      fontSize: { ...typeScale, 'az-2xl': typeScale['page-title'] },
+      zIndex: { 29: '29', 30: '30', 50: '50' },
+      borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      colors: {
+        /* Pulse-only semantic colours */
+        danger: { DEFAULT: withAlpha('var(--pz-danger)'), subtle: withAlpha('var(--pz-danger-subtle)') },
+        attention: { DEFAULT: withAlpha('var(--pz-attention)'), subtle: withAlpha('var(--pz-attention-subtle)') },
+        attest: { DEFAULT: withAlpha('var(--pz-attest)'), subtle: withAlpha('var(--pz-attest-subtle)') },
+        'foreground-subtle': withAlpha('var(--pz-fg-subtle)'),
+        identity: Object.fromEntries(['blue','teal','violet','orange','rose','cyan','indigo','green','fuchsia','amber'].map((n) => [n, pair(`identity-${n}`)])),
+        background: withAlpha('var(--background)'), foreground: withAlpha('var(--foreground)'),
+        card: pair('card'), popover: pair('popover'),
+        primary: pair('primary', { text: withAlpha('var(--primary-text)'), subtle: withAlpha('var(--primary-subtle)') }),
+        link: { DEFAULT: withAlpha('var(--link)'), subtle: withAlpha('var(--link-subtle)') },
+        terminal: pair('terminal'),
+        secondary: pair('secondary'), muted: pair('muted'),
+        accent: pair('accent', { violet: withAlpha('var(--accent-violet)'), subtle: withAlpha('var(--accent-subtle)') }),
+        success: pair('success', { subtle: withAlpha('var(--success-subtle)'), 'subtle-hover': withAlpha('var(--success-subtle-hover)'), faint: withAlpha('var(--success-faint)') }),
+        info: pair('info', { subtle: withAlpha('var(--info-subtle)'), faint: withAlpha('var(--info-faint)') }),
+        warning: pair('warning', { subtle: withAlpha('var(--warning-subtle)'), 'subtle-hover': withAlpha('var(--warning-subtle-hover)'), faint: withAlpha('var(--warning-faint)'), strong: withAlpha('var(--warning-strong)'), 'strong-subtle': withAlpha('var(--warning-strong-subtle)') }),
+        destructive: pair('destructive', { text: withAlpha('var(--destructive-text)'), subtle: withAlpha('var(--destructive-subtle)'), wash: 'var(--destructive-wash)' }),
+        border: { DEFAULT: withAlpha('var(--border)'), muted: withAlpha('var(--pz-border-muted)') }, input: withAlpha('var(--input)'), ring: withAlpha('var(--ring)'),
+        chart: { 1: withAlpha('var(--chart-1)'), 2: withAlpha('var(--chart-2)'), 3: withAlpha('var(--chart-3)'), 4: withAlpha('var(--chart-4)'), 5: withAlpha('var(--chart-5)') },
+        sidebar: {
+          DEFAULT: withAlpha('var(--sidebar)'), foreground: withAlpha('var(--sidebar-foreground)'),
+          primary: withAlpha('var(--sidebar-primary)'), 'primary-foreground': withAlpha('var(--sidebar-primary-foreground)'),
+          accent: withAlpha('var(--sidebar-accent)'), 'accent-foreground': withAlpha('var(--sidebar-accent-foreground)'),
+          border: withAlpha('var(--sidebar-border)'), ring: withAlpha('var(--sidebar-ring)'),
+        },
+      },
+    } },
+  };
+</script>
+
+<!-- ============ Theme tokens (light + dark), copied from the app ============ -->
+<style>
+:root {
+--radius: 0.5rem; --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --font-mono:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+monospace; --color-emerald-500: oklch(0.7044 0.1682 162.48);
+}
+.light,
+.dark,
+.graphite,
+.graphite-dark,
+.orange,
+.orange-dark,
+.amethyst,
+.amethyst-dark {
+--success-subtle-hover: color-mix(in srgb, var(--success) 10%, var(--success-subtle)); --warning-subtle-hover: color-mix(in srgb, var(--warning) 10%, var(--warning-subtle)); --success-faint: color-mix(in srgb, var(--success) 5%, var(--card)); --warning-faint: color-mix(in srgb, var(--warning) 5%, var(--card)); --info-faint: color-mix(in srgb, var(--info) 5%, var(--card)); --link-subtle: color-mix(in srgb, var(--link) 15%, var(--card));
+}
+.light,
+.graphite,
+.orange,
+.amethyst {
+--identity-blue: #bfdbfe; --identity-blue-foreground: #1e3a8a; --identity-teal: #99f6e4; --identity-teal-foreground: #134e4a; --identity-violet: #ddd6fe; --identity-violet-foreground: #4c1d95; --identity-orange: #fed7aa; --identity-orange-foreground: #7c2d12; --identity-rose: #fecdd3; --identity-rose-foreground: #881337; --identity-cyan: #a5f3fc; --identity-cyan-foreground: #164e63; --identity-indigo: #c7d2fe; --identity-indigo-foreground: #312e81; --identity-green: #bbf7d0; --identity-green-foreground: #14532d; --identity-fuchsia: #f5d0fe; --identity-fuchsia-foreground: #701a75; --identity-amber: #fde68a; --identity-amber-foreground: #78350f;
+}
+.dark,
+.graphite-dark,
+.orange-dark,
+.amethyst-dark {
+--identity-blue: #1e3a8a; --identity-blue-foreground: #bfdbfe; --identity-teal: #134e4a; --identity-teal-foreground: #99f6e4; --identity-violet: #4c1d95; --identity-violet-foreground: #ddd6fe; --identity-orange: #7c2d12; --identity-orange-foreground: #fed7aa; --identity-rose: #881337; --identity-rose-foreground: #fecdd3; --identity-cyan: #164e63; --identity-cyan-foreground: #a5f3fc; --identity-indigo: #312e81; --identity-indigo-foreground: #c7d2fe; --identity-green: #14532d; --identity-green-foreground: #bbf7d0; --identity-fuchsia: #701a75; --identity-fuchsia-foreground: #f5d0fe; --identity-amber: #78350f; --identity-amber-foreground: #fde68a;
+}
+.light {
+--background: oklch(0.984 0.003 248); --foreground: oklch(0.208 0.04 266); --card: oklch(1 0 0); --card-foreground: var(--foreground); --popover: oklch(1 0 0); --popover-foreground: var(--foreground); --muted: oklch(0.968 0.007 248); --muted-foreground: #5b6b80; --accent: #f1f5f9; --accent-foreground: var(--foreground); --border: oklch(0.929 0.013 255); --input: #76849a; --ring: oklch(0.511 0.262 269.3); --primary: oklch(0.511 0.262 269.3); --primary-foreground: oklch(0.985 0.002 248); --secondary: #e2e8f0; --secondary-foreground: var(--foreground); --destructive: #b91c1c; --destructive-foreground: #ffffff; --sidebar: oklch(0.965 0.004 248); --sidebar-foreground: oklch(0.25 0.02 264); --sidebar-primary: oklch(0.511 0.262 269.3); --sidebar-primary-foreground: oklch(1 0 0); --sidebar-accent: oklch(0.91 0.01 252); --sidebar-accent-foreground: oklch(0.145 0.04 266); --sidebar-border: oklch(0.91 0.01 252); --sidebar-ring: oklch(0.511 0.262 269.3); --chart-1: oklch(0.882 0.057 254); --chart-2: oklch(0.809 0.096 252); --chart-3: oklch(0.714 0.143 255); --chart-4: oklch(0.623 0.188 260); --chart-5: oklch(0.511 0.262 269); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(210 20% 95%); --custom-focus: oklch(0.511 0.262 269.3 / 0.35); --custom-destructive-focus: oklch(0.579 0.214 27.3 / 0.4); --custom-bg-input-30: oklch(1 0 0); --custom-bg-input-50: oklch(0.97 0 0); --custom-bg-input-80: oklch(0.922 0 0); --custom-bg-primary-10: oklch(0.145 0 0 / 0.05); --custom-dark-input: oklch(1 0 0 / 0); --custom-border-subtle: oklch(0 0 0 / 0.05); --opacity-30: oklch(1 0 0 / 0.7); --opacity-50: oklch(1 0 0 / 0.5); --opacity-80: oklch(1 0 0 / 0.2); --opacity-90: oklch(1 0 0 / 0.1); --opacity-100: oklch(1 0 0 / 0); --success: #056b40; --success-foreground: oklch(0.979 0.022 160); --success-ring: oklch(0.896 0.089 158); --warning: #93370d; --warning-foreground: oklch(0.985 0.02 92); --warning-ring: oklch(0.911 0.111 90); --info: #075985; --info-foreground: oklch(0.977 0.013 237); --info-ring: oklch(0.901 0.057 231); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.6787 0.1638 42.9937); --timeline-running-bg: oklch(0.5394 0.1562 42.9937 / 0.15); --radius: 0.5rem; --font-serif: 'Playfair Display', ui-serif, Georgia, serif; --shadow-x: 0px; --shadow-y: 5px; --shadow-blur: 10px; --shadow-spread: -2px; --shadow-color: #000000; --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04); --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.06); --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.06), 0 1px 3px 0 hsl(0 0% 0% / 0.08); --shadow-md: 0 2px 4px -1 hsl(0 0% 0% / 0.06), 0 4px 6px -1 hsl(0 0% 0% / 0.08); --shadow-lg: 0 4px 6px -2 hsl(0 0% 0% / 0.05), 0 10px 15px -3 hsl(0 0% 0% / 0.08); --shadow-xl: 0 8px 10px -4 hsl(0 0% 0% / 0.06), 0 20px 25px -5 hsl(0 0% 0% / 0.08); --shadow-2xl: 0 12px 32px -8 hsl(0 0% 0% / 0.12); --shadow: var(--shadow-sm); --az-primary: oklch(0.5461 0.2152 262.8809); --az-secondary: hsl(213 22.8% 17.3%); --br-az-primary: hsl(210 6.7% 23.9%); --success-subtle: #ecfdf3; --warning-subtle: #fffaeb; --warning-strong: #9a3412; --warning-strong-subtle: #fff7ed; --provider-google: #3f6212; --provider-google-subtle: #f7fee7; --info-subtle: #f0f9ff; --accent-violet: #6d28d9; --accent-subtle: #f5f3ff; --destructive-text: #b91c1c; --destructive-subtle: #fef2f2; --destructive-wash: color-mix(in oklch, var(--destructive-text) 3%, transparent); --link: #3443f9; --primary-text: #3443f9; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+.dark {
+--background: oklch(0.2101 0.0318 264.6645); --foreground: oklch(0.9842 0.0034 247.8575); --card: oklch(0.2297 0.032 260.004); --card-foreground: var(--foreground); --popover: oklch(0.2298 0.0321 260.3528); --popover-foreground: var(--foreground); --primary: oklch(0.5461 0.2152 262.8809); --primary-foreground: oklch(0.9842 0.0034 247.8575); --secondary: oklch(0.2781 0.0296 256.8479); --secondary-foreground: var(--foreground); --muted: oklch(0.2077 0.0398 265.7549); --muted-foreground: #a3b3c7; --accent: #1e293b; --accent-foreground: var(--foreground); --destructive: #f87171; --destructive-foreground: #450a0a; --border: oklch(0.3174 0.0358 256.8536); --input: #77869b; --ring: oklch(0.7137 0.1434 254.624); --font-serif: Playfair Display; --chart-2: oklch(0.8091 0.0956 251.8128); --chart-1: oklch(0.8823 0.0571 254.1284); --chart-3: oklch(0.7137 0.1434 254.624); --chart-4: oklch(0.6231 0.188 259.8145); --chart-5: oklch(0.5461 0.2152 262.8809); --sidebar: oklch(0.1757 0.0359 263.9859); --sidebar-background: oklch(0.1757 0.0359 263.9859); --sidebar-foreground: oklch(0.9276 0.0058 264.5313); --sidebar-primary: oklch(0.5461 0.2152 262.8809); --sidebar-primary-foreground: oklch(0.9842 0.0034 247.8575); --sidebar-accent: oklch(0.4882 0.2172 264.3763); --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855); --sidebar-border: oklch(0.3171 0.0353 255.3468); --sidebar-ring: oklch(0.5461 0.2152 262.8809); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(225 14% 18%); --opacity-30: oklch(0 0 0 / 0.699999988079071); --opacity-50: oklch(0 0 0 / 0.5); --opacity-80: oklch(0 0 0 / 0.20000000298023224); --opacity-90: oklch(0 0 0 / 0.10000000149011612); --opacity-100: oklch(0 0 0 / 0); --shadow: oklch(0 0 0 / 0.10000000149011612); --shadow-2xs: oklch(0 0 0 / 0.10000000149011612); --shadow-xs: oklch(0 0 0 / 0.10000000149011612); --shadow-sm: oklch(0 0 0 / 0.10000000149011612); --shadow-md: oklch(0 0 0 / 0.10000000149011612); --shadow-lg: oklch(0 0 0 / 0.10000000149011612); --shadow-xl: oklch(0 0 0 / 0.10000000149011612); --shadow-2xl: oklch(0 0 0 / 0.10000000149011612); --custom-focus: oklch(0.8711 0.0055 286.286 / 0.5); --custom-destructive-focus: oklch(0.3958 0.1331 25.723 / 0.4000000059604645); --custom-bg-input-30: oklch(1 0 89.8756 / 0.04500000178813934); --custom-bg-input-50: oklch(1 0 89.8756 / 0.09000000357627869); --custom-bg-input-80: oklch(1 0 89.8756 / 0.13500000536441803); --custom-bg-primary-10: oklch(1 0 89.8756 / 0.10000000149011612); --custom-dark-input: oklch(1 0 89.8756 / 0.15000000596046448); --custom-border-subtle: oklch(1 0 89.8756 / 0.10000000149011612); --success: #34d399; --success-foreground: oklch(0.2664 0.0628 152.9343); --success-ring: oklch(0.6271 0.1699 149.2138); --warning: #fbbf24; --warning-foreground: oklch(0.2161 0.0061 56.0434); --warning-ring: oklch(0.5553 0.1455 48.9975); --info: #38bdf8; --info-foreground: oklch(0.2935 0.0632 243.1571); --info-ring: oklch(0.5 0.1193 242.749); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.8686 0.1647 70.0804); --timeline-running-bg: oklch(0.7686 0.1647 70.0804 / 0.15); --az-accent: hsl(210 20% 7%); --tx-az-primary: hsl(210 40% 90%); --tx-az-primary-10: hsl(210 40% 98%); --radius: 0.5rem; --success-subtle: #123b2e; --warning-subtle: #43300b; --warning-strong: #fdba74; --warning-strong-subtle: #431f0d; --provider-google: #bef264; --provider-google-subtle: #283b12; --info-subtle: #102f43; --accent-violet: #c4b5fd; --accent-subtle: #30234d; --destructive-text: #fca5a5; --destructive-subtle: #471a1f; --destructive-wash: color-mix(in oklch, var(--destructive-text) 6%, transparent); --link: #8b9cff; --primary-text: #8b9cff; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+* { scrollbar-width: thin; scrollbar-color: var(--muted) var(--secondary); }
+html, body { height: 100%; }
+</style>
+
+<!-- ============ Pulse micro-frontend tokens + pz-* helpers (this page only) ============ -->
+<style>
+.pz-app, .pz-portal {
+  --pz-danger: #b91c1c; --pz-danger-subtle: #fee2e2; --pz-attention: #b45309; --pz-attention-subtle: #fef3c7;
+  --pz-attest: #7e22ce; --pz-attest-subtle: #f5eaff; --pz-border-muted: #eef2f7; --pz-fg-subtle: #58677b;
+  --success: #047857; --success-subtle: #d1fae5; --info: #0369a1; --info-subtle: #e0f2fe;
+  --muted-foreground: #58677b; --input: #758296; --link: #3443f9;
+  --link-subtle: color-mix(in oklab, var(--link) 14%, var(--card));
+  --primary-subtle: color-mix(in oklab, var(--primary) 14%, var(--card));
+  --color-border: var(--border); --color-muted: var(--muted); --color-card: var(--card); --color-primary: var(--primary);
+  --color-success: var(--success); --color-danger: var(--pz-danger); --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input); --color-link: var(--link); --color-foreground: var(--foreground); --color-skeleton: #e2e8f0;
+}
+.dark .pz-app, .dark .pz-portal {
+  --pz-danger: #fca5a5; --pz-danger-subtle: #471a1f; --pz-attention: #fbbf24; --pz-attention-subtle: #43300b;
+  --pz-attest: #cc9bfc; --pz-attest-subtle: #3b2160; --pz-border-muted: #2c3850; --pz-fg-subtle: #a3b3c7;
+  --success: #34d399; --success-subtle: #123b2e; --info: #7dd3fc; --info-subtle: #123149;
+  --muted-foreground: #a3b3c7; --input: #8391a7; --link: #a5b4fc; --color-skeleton: var(--secondary);
+}
+.pz-live-dot { position: relative; }
+.pz-live-dot::after { content: ""; background: currentcolor; border-radius: 9999px; animation: pz-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; position: absolute; inset: 0; }
+@keyframes pz-ping { 0% { opacity: 0.6; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.6); } }
+.pz-qbar-input { box-sizing: border-box; border: 1px solid var(--color-input); background: color-mix(in srgb, var(--color-muted) 60%, var(--color-card)); border-radius: 6px; align-items: center; height: 32px; display: flex; transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s; }
+.pz-qbar-input:focus-within { background: var(--color-card); border-color: var(--color-link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.pz-qbar-input input { min-width: 0; height: 100%; color: var(--color-foreground); background: none; border: 0; outline: none; flex: 1 1 0%; margin: 0; padding: 0 8px; line-height: normal; }
+.pz-qbar-input input::placeholder { color: var(--color-muted-foreground); }
+/* Verification runs layout (container-query driven, copied from the live page) */
+.pz-runs-page { min-width: 0; max-width: 100%; container: pulse-runs / inline-size; }
+.pz-runs-page > header { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1rem; display: grid; }
+.pz-runs-page > header > div { min-width: 0; max-width: 100%; }
+.pz-runs-layout, .pz-runs-main-grid, .pz-runs-bottom, .pz-runs-rail { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; display: grid; }
+.pz-runs-layout { margin-top: 1.5rem; }
+.pz-runs-main-grid { align-items: start; }
+.pz-runs-list { min-width: 0; container: pulse-runs-list / inline-size; }
+.pz-runs-rail-cell, .pz-runs-repositories-cell { min-width: 0; position: relative; }
+.pz-runs-rail { align-content: start; align-items: start; }
+.pz-runs-rail-body { max-height: 24rem; overflow-y: auto; }
+.pz-runs-attention-copy { white-space: normal; overflow-wrap: anywhere; }
+.pz-runs-repositories-body { max-height: 35rem; }
+.pz-runs-repo-identity { flex: 1 1 12rem; max-width: 100%; }
+.pz-runs-query { flex: 1 1 15rem; min-width: 0; }
+.pz-runs-estate-strip, .pz-runs-activity-grid { grid-template-columns: minmax(0, 1fr); }
+.pz-runs-estate-strip svg { max-width: 100%; }
+.pz-runs-table-header { grid-template-columns: 1rem minmax(0, 1fr); grid-template-areas: "select controls"; align-items: center; gap: 0.5rem 0.625rem; display: grid; }
+.pz-runs-header-select { grid-area: select; } .pz-runs-header-controls { grid-area: controls; }
+.pz-runs-column-label { display: none; } .pz-runs-column-selected { grid-area: selected; } .pz-runs-column-coverage { grid-area: coverage; }
+.pz-runs-row { grid-template-columns: 1rem 1.25rem minmax(0, 1fr) 1.75rem; grid-template-areas: "select status content actions" ". . metrics metrics"; align-items: start; gap: 0.5rem 0.625rem; min-width: 0; display: grid; }
+.pz-runs-row-select { grid-area: select; } .pz-runs-row-status { grid-area: status; } .pz-runs-row-content { grid-area: content; } .pz-runs-row-actions { grid-area: actions; }
+.pz-runs-row-head { flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; min-width: 0; display: flex; }
+.pz-runs-row-title { white-space: normal; overflow-wrap: anywhere; flex-basis: 100%; min-width: 0; }
+.pz-runs-row-metrics { flex-wrap: wrap; grid-area: metrics; gap: 0.5rem 1.25rem; min-width: 0; display: flex; }
+.pz-runs-row-selected, .pz-runs-row-coverage { text-align: left; }
+.pz-runs-metric-label { display: inline; } .pz-runs-row-branch { display: none; }
+.pz-runs-verdict { container: pulse-runs-verdict / inline-size; }
+.pz-runs-verdict-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pz-runs-verdict-stats > div { overflow-wrap: anywhere; min-width: 0; }
+.pz-runs-verdict-stats > :first-child { grid-column: 1 / -1; }
+@container pulse-runs (min-width: 320px) { .pz-runs-estate-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container pulse-runs (min-width: 640px) { .pz-runs-estate-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container pulse-runs (min-width: 720px) { .pz-runs-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pz-runs-rail > :last-child { grid-column: 1 / -1; } }
+@container pulse-runs (min-width: 960px) {
+  .pz-runs-page > header { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-runs-page > header > div + div { justify-content: flex-end; }
+  .pz-runs-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-runs-repositories-card { position: absolute; inset: 0; }
+  .pz-runs-repositories-body { max-height: none; }
+}
+@container pulse-runs (min-width: 1120px) { .pz-runs-main-grid[data-has-rail] { grid-template-columns: minmax(0, 1fr) 340px; } .pz-runs-rail { grid-template-columns: minmax(0, 1fr); } .pz-runs-rail > :last-child { grid-column: auto; } }
+@container pulse-runs (min-width: 1280px) { .pz-runs-estate-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@container pulse-runs-list (min-width: 480px) { .pz-runs-row-branch { display: inline; } }
+@container pulse-runs-list (min-width: 640px) { .pz-runs-activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container pulse-runs-list (min-width: 720px) {
+  .pz-runs-table-header, .pz-runs-row { grid-template-columns: 1rem 1.25rem minmax(0, 1fr) 4.5rem 4rem 1.75rem; }
+  .pz-runs-table-header { grid-template-areas: "select controls controls controls controls controls" ". . . selected coverage ."; }
+  .pz-runs-column-label { display: block; }
+  .pz-runs-row { grid-template-areas: "select status content selected coverage actions"; }
+  .pz-runs-row-metrics { display: contents; }
+  .pz-runs-row-selected { grid-area: selected; } .pz-runs-row-coverage { grid-area: coverage; }
+  .pz-runs-row-selected, .pz-runs-row-coverage { text-align: right; margin-top: 0.125rem; }
+  .pz-runs-metric-label { display: none; }
+}
+@container pulse-runs-verdict (min-width: 480px) { .pz-runs-verdict-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pz-runs-verdict-stats > :first-child { grid-column: auto; } }
+</style>
+
+<!-- ============ This page's component classes (edit freely; nothing is shared) ============ -->
+<style type="text/tailwindcss">
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+  }
+  @layer components {
+    /* sidebar */
+    .sb-label { @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-bold text-muted-foreground; }
+    .sb-btn { @apply flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span:last-child]:truncate; }
+    .sb-chevron { @apply absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .sb-sub { @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5; }
+    .sb-sub-btn { @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>span]:truncate; }
+    /* shadcn primitives used on this page */
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0; }
+    .btn-default { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .btn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-sm hover:opacity-85; }
+    .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .btn-destructive { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+    .btn-link { @apply text-link underline-offset-4 hover:underline; }
+    .btn-md { @apply h-9 px-4 py-2; }
+    .btn-sm { @apply h-8 rounded-md px-3 text-caption; }
+    .btn-lg { @apply h-10 rounded-md px-8; }
+    .btn-icon { @apply h-9 w-9; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-body shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-body-sm; }
+    .label { @apply text-label font-medium; }
+    .card { @apply rounded-xl border bg-card text-card-foreground shadow; }
+    .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium; }
+    .badge-success { @apply border-success/30 bg-success-subtle text-success; }
+    .badge-warning { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .badge-danger { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .badge-info { @apply border-info/30 bg-info-subtle text-info; }
+    .badge-neutral { @apply border-border bg-muted text-muted-foreground; }
+    .badge-accent { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .tabs-list { @apply inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground; }
+    .tabs-trigger { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-label font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow; }
+    .menu { @apply z-[400] min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md; }
+    .menu-item { @apply relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .dialog-overlay { @apply fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm; }
+    .dialog { @apply fixed left-1/2 top-1/2 z-[300] flex max-h-[95%] w-[90%] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-lg border border-border bg-background p-6 text-body-sm shadow-lg md:w-[80%] lg:w-[65%]; }
+  }
+  /* Pulse shorthands (expanded from the long utility strings the live app repeats) */
+  @layer components {
+    .pbtn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0; }
+    .pbtn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .pbtn-primary { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .pbtn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .pz-badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-0.5 font-mono text-xs font-semibold; }
+    .pz-pill { @apply inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold; }
+    .pz-card { @apply overflow-hidden rounded-md border bg-card text-card-foreground shadow-sm; }
+    .pz-card-head { @apply flex shrink-0 flex-row flex-wrap items-center gap-x-2 gap-y-1 border-b border-border-muted px-4 py-2.5; }
+    .pop { @apply absolute z-50 flex max-h-[26rem] flex-col overflow-hidden rounded-md border bg-popover p-0 text-popover-foreground shadow-md; }
+    .pop-search { @apply grid h-8 grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 rounded-md border border-input bg-background px-2 focus-within:ring-1 focus-within:ring-ring; }
+    .pop-opt { @apply grid min-h-8 w-full items-center gap-2 rounded px-2.5 py-1.5 text-left text-sm hover:bg-link-subtle hover:text-link; }
+    .pop-group { @apply block px-2.5 pb-0.5 pt-2 text-xs font-semibold uppercase tracking-wider text-foreground-subtle; }
+    .avatar { @apply inline-flex h-4 w-4 flex-none items-center justify-center rounded-full text-[8px] font-bold leading-none; }
+
+  }
+  /* collapsed (icon) sidebar */
+  #sidebar[data-collapsible="icon"] .sb-hide { display: none; }
+  #sidebar[data-collapsible="icon"] .sb-label { margin-top: -2rem; opacity: 0; }
+  #sidebar[data-collapsible="icon"] .sb-btn { width: 2rem; height: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+
+<!-- data-nav-active = which sidebar entry is highlighted on this page (see data-nav on the links) -->
+<body data-nav-active="pulse/runs">
+<div class="flex h-svh min-h-svh w-full overflow-hidden" style="--sidebar-width:15rem;--sidebar-width-icon:3rem">
+
+  <!-- ====================== SIDEBAR ====================== -->
+  <aside id="sidebar" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="">
+    <div class="relative w-[--sidebar-width] bg-transparent transition-[width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon]"></div>
+    <div class="fixed inset-y-0 left-0 z-29 hidden h-svh w-[--sidebar-width] border-sidebar-border bg-sidebar transition-[left,right,width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon] md:flex">
+      <div class="flex h-full w-full flex-col bg-sidebar">
+
+        <!-- logo -->
+        <div class="flex flex-col gap-2 p-2">
+          <a href="../dashboard/index.html" aria-label="Go to dashboard" class="flex items-center justify-center gap-2 py-1">
+            <img src="../assets/aziron-logo.gif" alt="Aziron logo" class="h-8 w-8">
+            <img src="../assets/aziron-label-dark.svg" alt="Aziron" class="sb-hide h-6 w-[100px] dark:hidden">
+            <img src="../assets/aziron-label-white.svg" alt="Aziron" class="sb-hide hidden h-6 w-[100px] dark:block">
+          </a>
+        </div>
+
+        <!-- navigation -->
+        <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2 group-data-[collapsible=icon]:overflow-visible" style="scrollbar-gutter:stable">
+
+          <div class="relative flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">HOME</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="dashboard" href="../dashboard/index.html"><i data-lucide="sparkles"></i><span class="sb-hide">Dashboard</span></a></li>
+              <li><a class="sb-btn" data-nav="agents" href="../agents/index.html"><i data-lucide="bot"></i><span class="sb-hide">Agents</span></a></li>
+              <li><a class="sb-btn" data-nav="flows" href="../flows/index.html"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.85" class="h-4 w-4"><path d="M6.28582 3.42855C6.28582 3.16556 6.07263 2.95236 5.80964 2.95236H3.42873C3.16574 2.95236 2.95255 3.16556 2.95255 3.42855V6.05034C2.95273 6.31317 3.16585 6.52652 3.42873 6.52652H5.80964C6.07252 6.52652 6.28564 6.31317 6.28582 6.05034V3.42855ZM7.23819 6.05034C7.23801 6.83915 6.59849 7.47889 5.80964 7.47889H3.42873C2.63988 7.47889 2.00036 6.83915 2.00018 6.05034V3.42855C2.00018 2.63958 2.63977 2 3.42873 2H5.80964C6.59861 2 7.23819 2.63958 7.23819 3.42855V6.05034Z"/><path d="M21.0475 17.9497C21.0475 17.6867 20.8343 17.4735 20.5713 17.4735H18.1904C17.9274 17.4735 17.7142 17.6867 17.7142 17.9497V20.5715C17.7144 20.8343 17.9275 21.0476 18.1904 21.0476H20.5713C20.8342 21.0476 21.0473 20.8343 21.0475 20.5715V17.9497ZM21.9998 20.5715C21.9997 21.3603 21.3602 22 20.5713 22H18.1904C17.4015 22 16.762 21.3603 16.7618 20.5715V17.9497C16.7618 17.1607 17.4014 16.5211 18.1904 16.5211H20.5713C21.3603 16.5211 21.9998 17.1607 21.9998 17.9497V20.5715Z"/><path d="M13.6667 10.6891C13.6667 10.4261 13.4535 10.2129 13.1905 10.2129H10.8096C10.5466 10.2129 10.3334 10.4261 10.3334 10.6891V13.3109C10.3336 13.5737 10.5467 13.7871 10.8096 13.7871H13.1905C13.4533 13.7871 13.6665 13.5737 13.6667 13.3109V10.6891ZM14.619 13.3109C14.6188 14.0997 13.9793 14.7394 13.1905 14.7394H10.8096C10.0207 14.7394 9.38119 14.0997 9.38101 13.3109V10.6891C9.38101 9.90014 10.0206 9.26056 10.8096 9.26056H13.1905C13.9794 9.26056 14.619 9.90014 14.619 10.6891V13.3109Z"/><path d="M21.0475 11.0079V5.59595C21.0475 5.33296 20.8343 5.11977 20.5713 5.11977H7.23819V4.1674H20.5713C21.3603 4.1674 21.9998 4.80699 21.9998 5.59595V11.0079C21.9998 11.7968 21.3602 12.4364 20.5713 12.4364H16.0076V11.4841H20.5713C20.8342 11.4841 21.0474 11.2708 21.0475 11.0079Z"/><path d="M16.8255 10.3163C17.0179 10.1371 17.3196 10.1481 17.4989 10.3405C17.6781 10.5329 17.6671 10.8346 17.4747 11.0138L16.4684 11.9504L17.4784 12.9102C17.6687 13.0912 17.6767 13.392 17.4961 13.5826C17.315 13.7733 17.0134 13.7813 16.8227 13.6003L15.0789 11.9448L16.8255 10.3163Z"/><path d="M14.7218 18.0797C14.5293 17.9005 14.2277 17.9115 14.0484 18.1039C13.8692 18.2963 13.8802 18.598 14.0726 18.7773L15.0789 19.7138L14.0689 20.6736C13.8786 20.8546 13.8706 21.1554 14.0512 21.346C14.2323 21.5367 14.5338 21.5447 14.7246 21.3637L16.4684 19.7082L14.7218 18.0797Z"/><path d="M2.00018 18.7714V12.9289C2.00018 12.1399 2.63976 11.5003 3.42873 11.5003H9.62747V12.4527H3.42873C3.16574 12.4527 2.95255 12.6659 2.95255 12.9289V18.7714C2.95269 19.0343 3.16583 19.2476 3.42873 19.2476H15.7732V20.2H3.42873C2.63985 20.2 2.00032 19.5603 2.00018 18.7714Z"/></svg><span class="sb-hide">Flows</span></a></li>
+              <li><a class="sb-btn" data-nav="marketplace" href="../marketplace/index.html"><i data-lucide="store"></i><span class="sb-hide">Marketplace</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">PLATFORM</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="knowledge-hub" href="../knowledge-hub/index.html"><i data-lucide="brain"></i><span class="sb-hide">Knowledge Hub</span></a></li>
+              <li><a class="sb-btn" data-nav="vaults" href="../vaults/index.html"><i data-lucide="vault"></i><span class="sb-hide">Vaults</span></a></li>
+              <li class="relative" data-group="pulse">
+                <a class="sb-btn" data-nav="pulse" href="../pulse/pull-requests.html"><i data-lucide="radio-tower"></i><span class="sb-hide">Pulse</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Pulse" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="pulse/pull-requests" href="../pulse/pull-requests.html"><span>Pull requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/overview" href="../pulse/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/runs" href="../pulse/runs.html"><span>Runs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/security" href="../pulse/security.html"><span>Security</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/settings" href="../pulse/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li class="relative" data-group="harness">
+                <a class="sb-btn" data-nav="harness" href="../harness/overview.html"><i data-lucide="waypoints"></i><span class="sb-hide">Harness</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Harness" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="harness/overview" href="../harness/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/requests" href="../harness/requests.html"><span>Requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/virtual-keys" href="../harness/virtual-keys.html"><span>Virtual keys</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/plans" href="../harness/plans.html"><span>Plans</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/providers" href="../harness/providers.html"><span>Providers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/mcp-tools" href="../harness/mcp-tools.html"><span>MCP tools</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/request-limits" href="../harness/request-limits.html"><span>Request limits</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/connect-apps" href="../harness/connect-apps.html"><span>Connect apps</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/smart-routing" href="../harness/smart-routing.html"><span>Smart routing</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/audit" href="../harness/audit.html"><span>Audit</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="canvas" href="../canvas/index.html"><i data-lucide="layout-dashboard"></i><span class="sb-hide">Canvas</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">FINANCE</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="invoice">
+                <a class="sb-btn" data-nav="invoice" href="../invoice/reports.html"><i data-lucide="book-text"></i><span class="sb-hide">Invoice Management</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Invoice Management" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="invoice/reports" href="../invoice/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/invoices" href="../invoice/invoices.html"><span>Invoices</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/payments" href="../invoice/payments.html"><span>Payments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/credit-notes" href="../invoice/credit-notes.html"><span>Credit Notes</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/customers" href="../invoice/customers.html"><span>Customers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/projects" href="../invoice/projects.html"><span>Projects</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/currency-rates" href="../invoice/currency-rates.html"><span>Currency Rates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/user-management" href="../invoice/user-management.html"><span>User Management</span></a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">TALENT ACQUISITION</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="talent-assurance">
+                <a class="sb-btn" data-nav="talent-assurance" href="../talent-assurance/dashboard.html"><i data-lucide="book-text"></i><span class="sb-hide">Talent Assurance</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Talent Assurance" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/dashboard" href="../talent-assurance/dashboard.html"><span>Dashboard</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/jobs" href="../talent-assurance/jobs.html"><span>Jobs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/candidates" href="../talent-assurance/candidates.html"><span>Candidates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/interviews" href="../talent-assurance/interviews.html"><span>Interviews</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/assessments" href="../talent-assurance/assessments.html"><span>Assessments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/reports" href="../talent-assurance/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/audit-log" href="../talent-assurance/audit-log.html"><span>Audit log</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/settings" href="../talent-assurance/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="employee-referrals" href="../employee-referrals/index.html"><i data-lucide="users-round"></i><span class="sb-hide">Employee referrals</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">SUPPORT</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" href="#" title="Opens the support channel in Microsoft Teams"><i data-lucide="life-buoy"></i><span class="sb-hide">Support</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">ADMIN</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="insurance" href="../insurance/overview.html"><i data-lucide="shield"></i><span class="sb-hide">Insurance</span></a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- user menu -->
+        <div class="relative z-30 flex flex-col gap-2 bg-sidebar p-2">
+          <div id="user-menu" class="menu absolute bottom-full left-2 mb-1 w-56" hidden>
+            <a class="menu-item" href="../profile/overview.html"><i data-lucide="user"></i>My Profile</a>
+            <a class="menu-item" href="../settings/appearance.html"><i data-lucide="settings"></i>Settings</a>
+            <div class="-mx-1 my-1 h-px bg-muted"></div>
+            <a class="menu-item" href="../system/sign-out-confirm.html"><i data-lucide="log-out"></i>Sign out</a>
+          </div>
+          <button type="button" class="sb-btn h-auto px-2 py-2" data-toggle="#user-menu">
+            <i data-lucide="user-round"></i>
+            <div class="sb-hide grid flex-1 text-left leading-tight">
+              <span class="truncate text-sm font-medium">System Administrator</span>
+              <span class="truncate text-xs text-sidebar-foreground/70">admin@example.com</span>
+            </div>
+            <i data-lucide="chevron-up" class="sb-hide ml-auto"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================== MAIN ====================== -->
+  <main class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+    <div class="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+
+      <!-- top bar -->
+      <header class="flex flex-col gap-1 border-b bg-card px-4 py-2 sm:flex-row sm:justify-between sm:pr-4">
+        <div class="flex w-full">
+          <div class="flex flex-1 items-center gap-3">
+            <button type="button" id="sidebar-toggle" aria-label="Collapse sidebar" class="btn btn-ghost h-9 w-9 rounded-lg bg-background text-muted-foreground hover:text-foreground">
+              <i data-lucide="panel-left-close" data-when="expanded"></i>
+              <i data-lucide="panel-left-open" data-when="collapsed" hidden></i>
+            </button>
+            <!-- breadcrumb (leave empty on pages that have none) -->
+            <ol class="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
+              <!-- <li class="inline-flex items-center gap-1.5"><a class="hover:underline" href="#">Parent</a></li>
+                   <li><i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></li>
+                   <li class="font-normal text-foreground">Current</li> -->
+            </ol>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="theme-toggle" aria-label="Switch theme" class="btn btn-ghost h-9 w-9 rounded-full">
+              <i data-lucide="sun" class="dark:hidden"></i>
+              <i data-lucide="moon" class="hidden dark:block"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- page content -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div class="flex min-h-0 flex-1 overflow-hidden">
+          <div id="page" class="min-w-0 flex-1 overflow-y-auto">
+
+            <!-- ============ PAGE CONTENT STARTS ============ -->
+            <div class="pz-app pz-app-chromeless w-full bg-background px-4 pb-0 pt-6 text-foreground">
+              <div class="pz-runs-page mb-4">
+
+                <!-- page header -->
+                <header class="mb-6">
+                  <div class="min-w-0">
+                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">All roles</p>
+                    <h1 class="text-2xl font-semibold text-foreground [overflow-wrap:anywhere]">Verification runs</h1>
+                    <p class="mt-2 max-w-3xl text-sm text-muted-foreground">Every verification run across the estate. Each verdict below is executed evidence — signed by pulse-auditor, or refused when the evidence was incomplete.</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button class="pbtn pbtn-outline h-9 px-4 py-2 text-sm md:text-base">Copy as Markdown</button>
+                    <a class="pbtn pbtn-outline h-9 px-4 py-2 text-sm md:text-base" href="#">Flake docket</a>
+                    <button class="pbtn pbtn-outline h-9 px-4 py-2 text-sm md:text-base">Refresh</button>
+                    <button data-toggle="#start-run" class="pbtn pbtn-primary h-9 gap-1 px-4 py-2 text-sm md:text-base"><i data-lucide="play" class="h-3.5 w-3.5"></i> Start run</button>
+                  </div>
+                </header>
+
+                <!-- info banner -->
+                <div id="runs-banner" class="mb-4 flex items-start gap-2.5 rounded-md border border-primary/25 bg-primary-subtle px-3 py-2.5 text-sm">
+                  <i data-lucide="info" class="mt-0.5 h-4 w-4 flex-none text-link"></i>
+                  <span>A run is the whole verification: Pulse selects the tests a change can break, executes them, replays a shadow sample, then attests the verdict. Nothing here is predicted.</span>
+                  <button data-toggle="#runs-banner" class="pbtn pbtn-ghost ml-auto h-6 w-6 flex-none" aria-label="Dismiss banner"><i data-lucide="x" class="h-4 w-4"></i></button>
+                </div>
+
+                <!-- estate strip (last 30 days) -->
+                <section aria-label="Estate over the last 30 days" class="pz-runs-estate-strip mb-4 grid gap-2.5">
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Runs · 30d</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">412</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground"><span>347 decisive</span><svg aria-label="runs per day, last 14 days" class="inline-block align-middle text-link" height="24" role="img" viewBox="0 0 126 24" width="126"><rect fill="currentColor" height="6" rx="1.5" width="7" x="0" y="18"></rect><rect fill="currentColor" height="10" rx="1.5" width="7" x="9" y="14"></rect><rect fill="currentColor" height="4" rx="1.5" width="7" x="18" y="20"></rect><rect fill="currentColor" height="14" rx="1.5" width="7" x="27" y="10"></rect><rect fill="currentColor" height="9" rx="1.5" width="7" x="36" y="15"></rect><rect fill="currentColor" height="12" rx="1.5" width="7" x="45" y="12"></rect><rect fill="currentColor" height="4" rx="1.5" width="7" x="54" y="20"></rect><rect fill="currentColor" height="4" rx="1.5" width="7" x="63" y="20"></rect><rect fill="currentColor" height="16" rx="1.5" width="7" x="72" y="8"></rect><rect fill="currentColor" height="11" rx="1.5" width="7" x="81" y="13"></rect><rect fill="currentColor" height="18" rx="1.5" width="7" x="90" y="6"></rect><rect fill="currentColor" height="13" rx="1.5" width="7" x="99" y="11"></rect><rect fill="currentColor" height="24" rx="1.5" width="7" x="108" y="0"></rect><rect fill="currentColor" height="20" rx="1.5" width="7" x="117" y="4"></rect></svg></p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pass rate</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">86%</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">298 pass · 49 fail of 347 decisive</p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Real failures</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">31</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">executed, reproduced on rerun</p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Blocked · infra</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">12</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">runner produced no results · +53 low confidence</p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Diff coverage</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">88%</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">latest measured · 9d02f3e1</p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selection</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">7.4%</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">suites selected of candidates</p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">LLM spend</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">$184</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">last 30 days · 5 agents</p>
+                  </div>
+                  <div class="min-w-0 rounded-md border border-border bg-card px-3 py-2.5 shadow-sm">
+                    <p class="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">Wall clock</p>
+                    <p class="mt-0.5 min-h-8 font-mono text-2xl font-semibold tabular-nums text-foreground">5m 12s</p>
+                    <p class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">median · queue to receipt · 412 runs</p>
+                  </div>
+                </section>
+
+                <!-- run request history -->
+                <details class="mb-4 rounded-md border border-border bg-card px-4 py-3">
+                  <summary class="cursor-pointer text-sm font-semibold">Run request history (3)</summary>
+                  <p class="mt-1 text-xs text-muted-foreground">Admission status is separate from the linked UT result.</p>
+                  <ul class="mt-3 space-y-2">
+                    <li class="flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger-subtle px-3 py-2 text-xs"><i data-lucide="circle-alert" class="h-4 w-4 flex-none text-danger"></i><span class="font-medium">northwind/design-system #37</span><span class="font-semibold text-danger">Run did not start</span><span class="text-danger" role="alert">No tests executed. Reference command 7c1e0f52-0000-4a11-9b6e-3d5f2a8c4e10 when reporting this failure.</span></li>
+                    <li class="flex flex-wrap items-center gap-2 rounded-md border border-attention/40 bg-attention-subtle px-3 py-2 text-xs"><i data-lucide="circle-alert" class="h-4 w-4 flex-none text-attention"></i><span class="font-medium">northwind/data-pipeline #266</span><span class="font-semibold text-attention">Run created; request finalization failed</span><span class="text-attention" role="status">Pulse created the run. Check the linked run for the test outcome; the request did not finalize.</span><a class="text-link underline" href="#">Open run</a></li>
+                    <li class="flex flex-wrap items-center gap-2 rounded-md border border-success/40 bg-success-subtle px-3 py-2 text-xs"><i data-lucide="circle-check" class="h-4 w-4 flex-none text-success"></i><span class="font-medium">northwind/storefront-api #1204</span><span class="font-semibold text-success">Run created</span><a class="text-link underline" href="#">Open run</a></li>
+                  </ul>
+                </details>
+
+                <div class="pz-runs-layout">
+                  <div class="pz-runs-main-grid" data-has-rail>
+
+                    <!-- run list -->
+                    <div class="pz-runs-list">
+                      <div class="mb-2 flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                          <button data-toggle="#pop-run-filters" class="pbtn pbtn-outline h-8 gap-1 px-3 text-xs md:text-base" type="button">Filters <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i></button>
+                          <div id="pop-run-filters" data-pop hidden class="pop pz-portal left-0 top-full mt-1 w-72 p-1">
+                            <span class="pop-group">State</span>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>Passed</span><span class="font-mono text-xs text-foreground-subtle">state:passed</span></button>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>Changes required</span><span class="font-mono text-xs text-foreground-subtle">state:failed</span></button>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>Blocked</span><span class="font-mono text-xs text-foreground-subtle">state:blocked</span></button>
+                            <span class="pop-group">Trigger</span>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>PR push</span><span class="font-mono text-xs text-foreground-subtle">trigger:pr</span></button>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>Manual</span><span class="font-mono text-xs text-foreground-subtle">trigger:manual</span></button>
+                            <span class="pop-group">Scope</span>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>Repository</span><span class="font-mono text-xs text-foreground-subtle">repo:</span></button>
+                            <button class="pop-opt grid-cols-[minmax(0,1fr)_auto]" type="button"><span>Branch</span><span class="font-mono text-xs text-foreground-subtle">branch:</span></button>
+                          </div>
+                        </div>
+                        <div aria-label="Search verification runs" class="pz-qbar-input pz-runs-query" role="search"><i data-lucide="search" class="pointer-events-none ml-2.5 h-3.5 w-3.5 flex-none text-muted-foreground"></i><input aria-label="Filter verification runs by qualifier" class="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-mono text-sm outline-none" placeholder="state:blocked trigger:manual" type="text"></div>
+                      </div>
+                      <div class="mb-3 flex flex-wrap items-center gap-2">
+                        <div class="relative"><button data-toggle="#pop-run-verdict" class="pbtn pbtn-outline h-8 gap-1 px-3 text-xs md:text-base" type="button">Verdict: All (100)<i data-lucide="chevron-down" class="h-3 w-3"></i></button><div id="pop-run-verdict" data-pop hidden data-seg class="pop pz-portal left-0 top-full mt-1 w-56 p-1"><button data-on="true" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">All (100)</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Passed (72)</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Changes required (12)</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Blocked · infra (3)</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Blocked · low confidence (13)</span></button></div></div>
+                        <div class="relative"><button data-toggle="#pop-run-actor" class="pbtn pbtn-outline h-8 gap-1 px-3 text-xs md:text-base" type="button">Actor: All<i data-lucide="chevron-down" class="h-3 w-3"></i></button><div id="pop-run-actor" data-pop hidden data-seg class="pop pz-portal left-0 top-full mt-1 w-56 p-1"><button data-on="true" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">All</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">priya-nair</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">marcus-chen</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">elena-rossi</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">tomas-okafor</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">sara-lindqvist</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">dev-patel</span></button></div></div>
+                        <div class="flex-1"></div>
+                        <button class="pbtn pbtn-ghost h-8 px-3 text-xs md:text-base">Clear filters</button>
+                      </div>
+                      <p class="mb-2 font-mono text-xs text-muted-foreground">Showing 1–8 of 100 runs · sorted by newest</p>
+
+                      <div class="rounded-md border border-border bg-background">
+                        <div class="pz-runs-table-header rounded-t-md border-b border-border bg-muted/50 px-3 py-2">
+                          <button type="button" role="checkbox" class="pz-runs-header-select h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                          <div class="pz-runs-header-controls flex min-w-0 flex-wrap items-center gap-2">
+                            <span class="font-mono text-xs font-semibold text-muted-foreground">100 runs</span>
+                            <div aria-label="Filter runs by state" data-seg class="flex flex-wrap items-center gap-1" role="group">
+                              <button data-on="true" class="inline-flex h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[on=true]:border-transparent data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button">All<span class="font-mono text-xs tabular-nums">100</span></button>
+                              <button data-on="false" class="inline-flex h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[on=true]:border-transparent data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button">Needs attention<span class="font-mono text-xs tabular-nums">28</span></button>
+                              <button data-on="false" class="inline-flex h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[on=true]:border-transparent data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button">Blocked<span class="font-mono text-xs tabular-nums">16</span></button>
+                              <button data-on="false" class="inline-flex h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[on=true]:border-transparent data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button">Passed<span class="font-mono text-xs tabular-nums">72</span></button>
+                            </div>
+                            <div class="flex-1"></div>
+                            <div class="relative"><button data-toggle="#pop-run-sort" class="pbtn pbtn-ghost h-8 gap-1 px-3 text-sm md:text-base" type="button">Sort: Newest<i data-lucide="chevron-down" class="h-3 w-3"></i></button><div id="pop-run-sort" data-pop hidden data-seg class="pop pz-portal right-0 top-full mt-1 w-56 p-1"><button data-on="true" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Newest</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Oldest</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Longest wall clock</span></button><button data-on="false" class="pop-opt group grid-cols-[1rem_minmax(0,1fr)] data-[on=true]:bg-link-subtle data-[on=true]:text-link" type="button"><i data-lucide="check" class="h-3.5 w-3.5 opacity-0 group-data-[on=true]:opacity-100"></i><span class="truncate">Lowest diff coverage</span></button></div></div>
+                          </div>
+                          <span class="pz-runs-column-label pz-runs-column-selected text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selected</span>
+                          <span class="pz-runs-column-label pz-runs-column-coverage text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">Diff cov</span>
+                        </div>
+                        <ul>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-danger-subtle text-danger"><i data-lucide="x" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">Add retry to payment webhook handler</a>
+                                <div class="pz-badge bg-danger-subtle text-danger"><i data-lucide="x" class="h-3 w-3 flex-none"></i>Changes required</div><div class="pz-badge font-sans bg-danger-subtle text-danger">Blocking</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">billing-service</button> <span class="font-mono text-xs">#482</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">4be1c07a</a><span> · </span><time>2 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">6m 12s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">feat/webhook-retry</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span>14 / 212</span></span><span class="block text-xs text-muted-foreground">suites</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-foreground">81%</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run 4be1c07a" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-success-subtle text-success"><i data-lucide="check" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">Cache product listing responses for anonymous shoppers</a>
+                                <div class="pz-badge bg-success-subtle text-success"><i data-lucide="check" class="h-3 w-3 flex-none"></i>Passed</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">storefront-api</button> <span class="font-mono text-xs">#1204</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">9d02f3e1</a><span> · </span><time>3 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">4m 48s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">perf/listing-cache</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span>22 / 348</span></span><span class="block text-xs text-muted-foreground">suites</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-foreground">92%</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run 9d02f3e1" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-success-subtle text-success"><i data-lucide="check" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">feat(checkout): support saved addresses on the review step</a>
+                                <div class="pz-badge bg-success-subtle text-success"><i data-lucide="check" class="h-3 w-3 flex-none"></i>Passed</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">storefront-web</button> <span class="font-mono text-xs">#918</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">71ac5d40</a><span> · </span><time>3 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">5m 31s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">feat/saved-addresses</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span>18 / 264</span></span><span class="block text-xs text-muted-foreground">suites</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-foreground">88%</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run 71ac5d40" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-attention-subtle text-attention"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">chore: bump eslint config and drop unused lint rules</a>
+                                <div class="pz-badge bg-attention-subtle text-attention"><i data-lucide="triangle-alert" class="h-3 w-3 flex-none"></i>Blocked · low confidence</div><div class="pz-badge font-sans bg-attention-subtle text-attention">Not blocking</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">design-system</button> <span class="font-mono text-xs">#37</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">c3e8a915</a><span> · </span><time>4 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">0m 06s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">chore/eslint-bump</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span class="text-muted-foreground">—</span></span><span class="block text-xs text-muted-foreground">not executed</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-muted-foreground">—</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run c3e8a915" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-attention-subtle text-attention"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">Fix timezone drift in nightly revenue rollup</a>
+                                <div class="pz-badge bg-attention-subtle text-attention"><i data-lucide="triangle-alert" class="h-3 w-3 flex-none"></i>Blocked · infra</div><div class="pz-badge font-sans bg-attention-subtle text-attention">Not blocking</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">data-pipeline</button> <span class="font-mono text-xs">#266</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">e60b27f8</a><span> · </span><time>5 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">1m 33s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">fix/rollup-tz</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span class="text-muted-foreground">—</span></span><span class="block text-xs text-muted-foreground">not executed</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-muted-foreground">—</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run e60b27f8" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-danger-subtle text-danger"><i data-lucide="x" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">[DO NOT MERGE] Validate tax rules against the sandbox ledger</a>
+                                <div class="pz-badge bg-danger-subtle text-danger"><i data-lucide="x" class="h-3 w-3 flex-none"></i>Changes required</div><div class="pz-badge font-sans bg-danger-subtle text-danger">Blocking</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">billing-service</button> <span class="font-mono text-xs">#479</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">2f94d0b6</a><span> · </span><time>5 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">7m 02s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">spike/tax-rules</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span>9 / 212</span></span><span class="block text-xs text-muted-foreground">suites</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-foreground">64%</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run 2f94d0b6" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-success-subtle text-success"><i data-lucide="check" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">refactor(orders): split fulfilment state machine into modules</a>
+                                <div class="pz-badge bg-success-subtle text-success"><i data-lucide="check" class="h-3 w-3 flex-none"></i>Passed</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">storefront-api</button> <span class="font-mono text-xs">#1198</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">a8170ce3</a><span> · </span><time>6 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">8m 19s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">refactor/fulfilment</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span>41 / 348</span></span><span class="block text-xs text-muted-foreground">suites</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-foreground">90%</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run a8170ce3" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                          <li class="pz-runs-row cursor-pointer border-t border-border-muted px-3 py-2.5 first:border-t-0 hover:bg-muted/30">
+                            <button type="button" role="checkbox" class="pz-runs-row-select mt-1.5 h-4 w-4 shrink-0 rounded-sm border border-primary" aria-label="Select run"></button>
+                            <span class="pz-runs-row-status mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-attention-subtle text-attention"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i></span>
+                            <div class="pz-runs-row-content min-w-0">
+                              <div class="pz-runs-row-head">
+                                <a class="pz-runs-row-title text-sm font-semibold text-foreground hover:text-link hover:underline" href="#">Keep the cart drawer open while a coupon is applied</a>
+                                <div class="pz-badge bg-attention-subtle text-attention"><i data-lucide="triangle-alert" class="h-3 w-3 flex-none"></i>Blocked · low confidence</div><div class="pz-badge font-sans bg-attention-subtle text-attention">Not blocking</div>
+                              </div>
+                              <p class="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]"><button type="button" class="underline-offset-2 hover:text-link hover:underline">mobile-app</button> <span class="font-mono text-xs">#351</span><span> · </span>PR push<span> · </span><a class="font-mono text-xs hover:text-link hover:underline" href="#">5cd3e9a2</a><span> · </span><time>6 hours ago</time><span> · </span><span class="font-mono text-xs" title="wall clock · queue to receipt">1m 11s</span><span class="pz-runs-row-branch"><span> · </span><button type="button" class="font-mono text-xs underline-offset-2 hover:text-link hover:underline">fix/cart-drawer</button></span></p>
+                            </div>
+                            <div class="pz-runs-row-metrics">
+                              <span class="pz-runs-row-selected"><span class="block font-mono text-xs tabular-nums text-foreground"><span class="pz-runs-metric-label text-muted-foreground">Selected </span><span class="text-muted-foreground">—</span></span><span class="block text-xs text-muted-foreground">not executed</span></span>
+                              <span class="pz-runs-row-coverage font-mono text-xs tabular-nums"><span class="pz-runs-metric-label text-muted-foreground">Diff cov </span><span class="text-muted-foreground">—</span></span>
+                            </div>
+                            <button class="pbtn pbtn-ghost pz-runs-row-actions h-7 w-7 text-sm" aria-label="Actions for run 5cd3e9a2" type="button"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <nav aria-label="Run list pages" class="mt-4 flex flex-wrap items-center justify-center gap-1">
+                        <button class="pbtn pbtn-ghost h-8 px-3 text-xs md:text-base" disabled>Previous</button>
+                        <button class="pbtn pbtn-primary h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 1">1</button>
+                        <button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 2">2</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 3">3</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 4">4</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 5">5</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 6">6</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 7">7</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 8">8</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 9">9</button><button class="pbtn pbtn-ghost h-8 min-w-8 px-2 text-xs md:text-base" aria-label="Page 10">10</button>
+                        <button class="pbtn pbtn-ghost h-8 px-3 text-xs md:text-base">Next</button>
+                      </nav>
+
+                      <div class="mt-6">
+                        <div class="pz-card " role="region">
+                          <div class="pz-card-head"><h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">Recent activity</h2><span class="text-xs text-muted-foreground">runs, verdicts, docket decisions</span></div>
+                          <div class="p-0 ">
+                            <ul class="pz-runs-activity-grid grid md:grid-cols-2 md:gap-x-2">
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-link-subtle text-link">run</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">4be1c07a · changes required</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 10:25Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-link-subtle text-link">run</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">4be1c07a started · pr · PR #482</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 10:19Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-success-subtle text-success">verdict</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">9d02f3e1 · passed · signed by pulse-auditor</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 09:41Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-link-subtle text-link">run</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">9d02f3e1 started · pr · PR #1204</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 09:36Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-attention-subtle text-attention">docket</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">checkout.spec › applies coupon · quarantined</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 09:02Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-link-subtle text-link">run</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">c3e8a915 · blocked (low confidence)</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 08:47Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-success-subtle text-success">verdict</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">71ac5d40 · passed · signed by pulse-auditor</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 08:15Z</time></span></a></li>
+                            <li class="border-b border-border-muted last:border-b-0"><a class="group flex items-start gap-2.5 px-4 py-2.5 text-left hover:bg-muted/40" href="#"><span class="mt-0.5 inline-flex h-[18px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold bg-link-subtle text-link">run</span><span class="min-w-0 flex-1"><span class="block truncate text-xs font-medium text-foreground group-hover:text-link">e60b27f8 · blocked (infra)</span><time class="block font-mono text-xs text-muted-foreground">2026-12-22 07:58Z</time></span></a></li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- right rail -->
+                    <div class="pz-runs-rail-cell">
+                      <div class="pz-runs-rail">
+                        <div class="pz-card flex min-w-0 flex-col" role="region">
+                          <div class="pz-card-head"><h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">Needs attention</h2><div class="ml-auto flex flex-wrap items-center gap-2"><span class="pz-pill bg-attention-subtle text-attention">5</span></div></div>
+                          <div class="p-0 pz-runs-rail-body">
+                            <ul class="divide-y divide-border-muted">
+                            <li class="flex items-start gap-2.5 px-4 py-2.5">
+                              <span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>
+                              <a class="pz-runs-attention-copy group min-w-0 flex-1" href="#"><span class="block text-sm font-semibold text-foreground group-hover:text-link">Nothing executed on c3e8a915</span><span class="block text-xs text-muted-foreground">Pulse could not build enough code intelligence for a selection decision. · the change has no verdict yet</span></a>
+                              <button class="pbtn pbtn-outline h-7 flex-none gap-1 px-2 text-sm" type="button">Re-run <i data-lucide="arrow-right" class="h-3 w-3"></i></button>
+                            </li>
+                            <li class="flex items-start gap-2.5 px-4 py-2.5">
+                              <span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>
+                              <a class="pz-runs-attention-copy group min-w-0 flex-1" href="#"><span class="block text-sm font-semibold text-foreground group-hover:text-link">Nothing executed on 5cd3e9a2</span><span class="block text-xs text-muted-foreground">Pulse could not build enough code intelligence for a selection decision. · the change has no verdict yet</span></a>
+                              <button class="pbtn pbtn-outline h-7 flex-none gap-1 px-2 text-sm" type="button">Re-run <i data-lucide="arrow-right" class="h-3 w-3"></i></button>
+                            </li>
+                            <li class="flex items-start gap-2.5 px-4 py-2.5">
+                              <span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>
+                              <a class="pz-runs-attention-copy group min-w-0 flex-1" href="#"><span class="block text-sm font-semibold text-foreground group-hover:text-link">Runner produced no results on e60b27f8</span><span class="block text-xs text-muted-foreground">The warm-pool pod was reclaimed before the suites finished. · the change has no verdict yet</span></a>
+                              <button class="pbtn pbtn-outline h-7 flex-none gap-1 px-2 text-sm" type="button">Re-run <i data-lucide="arrow-right" class="h-3 w-3"></i></button>
+                            </li>
+                            <li class="flex items-start gap-2.5 px-4 py-2.5">
+                              <span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>
+                              <a class="pz-runs-attention-copy group min-w-0 flex-1" href="#"><span class="block text-sm font-semibold text-foreground group-hover:text-link">Real failure on 4be1c07a</span><span class="block text-xs text-muted-foreground">2 tests failed and reproduced on rerun. · the build is blocked</span></a>
+                              <button class="pbtn pbtn-outline h-7 flex-none gap-1 px-2 text-sm" type="button">Re-run <i data-lucide="arrow-right" class="h-3 w-3"></i></button>
+                            </li>
+                            <li class="flex items-start gap-2.5 px-4 py-2.5">
+                              <span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>
+                              <a class="pz-runs-attention-copy group min-w-0 flex-1" href="#"><span class="block text-sm font-semibold text-foreground group-hover:text-link">Real failure on 2f94d0b6</span><span class="block text-xs text-muted-foreground">1 test failed and reproduced on rerun. · the build is blocked</span></a>
+                              <button class="pbtn pbtn-outline h-7 flex-none gap-1 px-2 text-sm" type="button">Re-run <i data-lucide="arrow-right" class="h-3 w-3"></i></button>
+                            </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <div class="pz-card flex min-w-0 flex-col" role="region">
+                          <div class="pz-card-head"><h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">Runner fleet</h2><div class="ml-auto flex flex-wrap items-center gap-2"><span class="pz-pill bg-success-subtle text-success"><span>3/3 ready</span></span><span class="font-mono text-xs text-muted-foreground">2/3 slots free</span></div></div>
+                          <div class="p-0 pz-runs-rail-body">
+                            <ul class="divide-y divide-border-muted">
+                            <li class="flex items-start gap-2.5 px-4 py-2"><span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-success"></span><span class="min-w-0 flex-1"><span class="block truncate font-mono text-xs font-semibold text-foreground">pulse-runner-0</span><span class="block truncate text-xs text-muted-foreground">ready · 0/1 job · heartbeat just now</span></span><span class="mt-0.5 font-mono text-xs text-muted-foreground">3fa91c2</span></li>
+                            <li class="flex items-start gap-2.5 px-4 py-2"><span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-success"></span><span class="min-w-0 flex-1"><span class="block truncate font-mono text-xs font-semibold text-foreground">pulse-runner-1</span><span class="block truncate text-xs text-muted-foreground">busy · 1/1 job · heartbeat 4s ago</span></span><span class="mt-0.5 font-mono text-xs text-muted-foreground">3fa91c2</span></li>
+                            <li class="flex items-start gap-2.5 px-4 py-2"><span class="mt-1.5 inline-block h-2 w-2 flex-none rounded-full bg-success"></span><span class="min-w-0 flex-1"><span class="block truncate font-mono text-xs font-semibold text-foreground">pulse-runner-2</span><span class="block truncate text-xs text-muted-foreground">ready · 0/1 job · heartbeat just now</span></span><span class="mt-0.5 font-mono text-xs text-muted-foreground">3fa91c2</span></li>
+                            </ul>
+                            <div class="flex flex-wrap items-center gap-1.5 border-t border-border-muted px-4 py-2 text-xs text-muted-foreground">
+                              <span class="pz-pill bg-success-subtle text-success">GitHub · connected</span>
+                              <span class="pz-pill bg-muted text-muted-foreground">Jenkins · not configured</span>
+                              <span class="pz-pill bg-muted text-muted-foreground">GitHub Actions · not available</span>
+                              <span class="ml-auto font-mono">6/6 repos indexed</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="pz-card flex min-w-0 flex-col" role="region">
+                          <div class="pz-card-head"><h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">Chain health</h2><span class="text-xs text-muted-foreground">which tiers actually ran in the last 100 runs</span><div class="ml-auto flex flex-wrap items-center gap-2"><span class="font-mono text-xs text-muted-foreground">84 of 84 finalized runs attested</span></div></div>
+                          <div class="p-0 pz-runs-rail-body">
+                            <ul class="divide-y divide-border-muted">
+                            <li class="flex items-center gap-2.5 px-4 py-2">
+                              <span class="grid h-6 w-6 flex-none place-items-center rounded-md text-xs font-semibold bg-link-subtle text-link">IA</span>
+                              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-foreground">Impact Analyst <span class="text-xs font-normal text-muted-foreground">· claude-opus-5</span></span><span class="block truncate text-xs text-muted-foreground"><a class="hover:text-link hover:underline" href="#">last skip: c3e8a915 (Blocked · low confidence)</a></span></span>
+                              <span class="w-[90px] flex-none"><span class="block h-1.5 overflow-hidden rounded-full bg-muted"><span class="block h-full bg-success" style="width: 88%;"></span></span><span class="block text-right font-mono text-xs text-muted-foreground">88/100 ran</span></span>
+                            </li>
+                            <li class="flex items-center gap-2.5 px-4 py-2">
+                              <span class="grid h-6 w-6 flex-none place-items-center rounded-md text-xs font-semibold bg-attest-subtle text-attest">RO</span>
+                              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-foreground">Risk Oracle <span class="text-xs font-normal text-muted-foreground">· claude-opus-5</span></span><span class="block truncate text-xs text-muted-foreground"><a class="hover:text-link hover:underline" href="#">last skip: c3e8a915 (Blocked · low confidence)</a></span></span>
+                              <span class="w-[90px] flex-none"><span class="block h-1.5 overflow-hidden rounded-full bg-muted"><span class="block h-full bg-success" style="width: 86%;"></span></span><span class="block text-right font-mono text-xs text-muted-foreground">86/100 ran</span></span>
+                            </li>
+                            <li class="flex items-center gap-2.5 px-4 py-2">
+                              <span class="grid h-6 w-6 flex-none place-items-center rounded-md text-xs font-semibold bg-muted text-muted-foreground">SR</span>
+                              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-foreground">Selector / Runner <span class="text-xs font-normal text-muted-foreground">· claude-opus-5</span></span><span class="block truncate text-xs text-muted-foreground"><a class="hover:text-link hover:underline" href="#">last skip: e60b27f8 (Blocked · infra)</a></span></span>
+                              <span class="w-[90px] flex-none"><span class="block h-1.5 overflow-hidden rounded-full bg-muted"><span class="block h-full bg-success" style="width: 84%;"></span></span><span class="block text-right font-mono text-xs text-muted-foreground">84/100 ran</span></span>
+                            </li>
+                            <li class="flex items-center gap-2.5 px-4 py-2">
+                              <span class="grid h-6 w-6 flex-none place-items-center rounded-md text-xs font-semibold bg-attention-subtle text-attention">FJ</span>
+                              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-foreground">Flake Judge <span class="text-xs font-normal text-muted-foreground">· claude-opus-5</span></span><span class="block truncate text-xs text-muted-foreground"><a class="hover:text-link hover:underline" href="#">judged 9 failures in the window</a></span></span>
+                              <span class="w-[90px] flex-none"><span class="block h-1.5 overflow-hidden rounded-full bg-muted"><span class="block h-full bg-attention" style="width: 9%;"></span></span><span class="block text-right font-mono text-xs text-muted-foreground">9/100 ran</span></span>
+                            </li>
+                            <li class="flex items-center gap-2.5 px-4 py-2">
+                              <span class="grid h-6 w-6 flex-none place-items-center rounded-md text-xs font-semibold bg-success-subtle text-success">AU</span>
+                              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-foreground">Auditor <span class="text-xs font-normal text-muted-foreground">· claude-opus-5</span></span><span class="block truncate text-xs text-muted-foreground"><a class="hover:text-link hover:underline" href="#">last skip: e60b27f8 (Blocked · infra)</a></span></span>
+                              <span class="w-[90px] flex-none"><span class="block h-1.5 overflow-hidden rounded-full bg-muted"><span class="block h-full bg-success" style="width: 84%;"></span></span><span class="block text-right font-mono text-xs text-muted-foreground">84/100 ran</span></span>
+                            </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- bottom row -->
+                  <div class="pz-runs-bottom">
+                    <div class="pz-card pz-runs-verdict" role="region">
+                      <div class="pz-card-head"><h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">Verdict mix</h2><span class="text-xs text-muted-foreground">100 runs</span></div>
+                      <div class="p-0 ">
+                        <div class="px-4 py-3">
+                          <div class="flex h-2.5 overflow-hidden rounded-full bg-muted"><span class="block h-full bg-success" style="width: 72%;"></span><span class="block h-full bg-danger" style="width: 12%;"></span><span class="block h-full bg-attention" style="width: 16%;"></span></div>
+                          <ul class="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-xs">
+                            <li class="inline-flex items-center gap-1.5"><span class="inline-block h-2 w-2 flex-none rounded-full bg-success"></span>Pass <b class="font-mono">72</b></li>
+                            <li class="inline-flex items-center gap-1.5"><span class="inline-block h-2 w-2 flex-none rounded-full bg-danger"></span>Changes required <b class="font-mono">12</b></li>
+                            <li class="inline-flex items-center gap-1.5"><span class="inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>Blocked · infra <b class="font-mono">3</b></li>
+                            <li class="inline-flex items-center gap-1.5"><span class="inline-block h-2 w-2 flex-none rounded-full bg-attention"></span>Blocked · low confidence <b class="font-mono">13</b></li>
+                          </ul>
+                        </div>
+                        <div class="pz-runs-verdict-stats grid gap-3 border-t border-border-muted px-4 py-3">
+                          <div class="min-w-0">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Diff coverage over runs</p>
+                            <svg aria-label="diff coverage over runs" class="block w-full text-link" height="48" role="img" viewBox="0 0 203 48" width="100%" preserveAspectRatio="none"><line stroke="var(--color-border)" x1="0" x2="203" y1="47" y2="47"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="12,28 24,24 36,26 48,21 60,23 72,18 84,20 96,16 108,19 120,15 132,17 144,14 156,18 168,16 180,14 192,18"></polyline></svg>
+                            <p class="mt-1 text-xs text-muted-foreground">estate avg lines 87.4% over 84 measured runs</p>
+                          </div>
+                          <div><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quarantined flakes</p><p class="font-mono text-2xl font-semibold">4</p><p class="text-xs text-muted-foreground">estate-wide holds · <a class="text-link hover:underline" href="#">docket</a></p></div>
+                          <div><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Escapes</p><p class="font-mono text-2xl font-semibold">0</p><p class="text-xs text-muted-foreground">failures that reached develop unheld</p></div>
+                        </div>
+                        <p class="border-t border-border-muted px-4 py-2 text-xs text-muted-foreground">Shadow replay · 38 clean · 2 real failures caught · 2 builds blocked</p>
+                      </div>
+                    </div>
+                    <div class="pz-runs-repositories-cell">
+                      <div class="pz-card pz-runs-repositories-card flex flex-col" role="region">
+                        <div class="pz-card-head"><h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">Repositories</h2><span class="text-xs text-muted-foreground">runs · pass rate · coverage · docket</span></div>
+                        <div class="p-0 pz-runs-repositories-body min-h-0 flex-1 overflow-y-auto">
+                          <ul class="divide-y divide-border-muted">
+                          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2"><span class="pz-runs-repo-identity min-w-0 flex-1"><button class="block max-w-full truncate text-left font-mono text-xs font-semibold text-foreground hover:text-link hover:underline" type="button">northwind/storefront-api</button><span class="block truncate text-xs text-muted-foreground">128 runs · 112 decisive · main · 671 files · index ready</span></span><span class="pz-pill bg-success-subtle text-success">91% pass</span><span class="pz-pill bg-success-subtle text-success">coverage 90%</span><span class="pz-pill bg-muted text-muted-foreground">advisory</span><span class="pz-pill bg-muted text-muted-foreground">no CI binding</span></li>
+                          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2"><span class="pz-runs-repo-identity min-w-0 flex-1"><button class="block max-w-full truncate text-left font-mono text-xs font-semibold text-foreground hover:text-link hover:underline" type="button">northwind/storefront-web</button><span class="block truncate text-xs text-muted-foreground">96 runs · 84 decisive · main · 418 files · index ready</span></span><span class="pz-pill bg-success-subtle text-success">88% pass</span><span class="pz-pill bg-success-subtle text-success">coverage 88%</span><span class="pz-pill bg-muted text-muted-foreground">advisory</span><span class="pz-pill bg-muted text-muted-foreground">no CI binding</span></li>
+                          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2"><span class="pz-runs-repo-identity min-w-0 flex-1"><button class="block max-w-full truncate text-left font-mono text-xs font-semibold text-foreground hover:text-link hover:underline" type="button">northwind/billing-service</button><span class="block truncate text-xs text-muted-foreground">74 runs · 66 decisive · main · 302 files · index ready</span></span><span class="pz-pill bg-attention-subtle text-attention">79% pass</span><span class="pz-pill bg-success-subtle text-success">coverage 81%</span><span class="pz-pill bg-link-subtle text-link">enforce</span><span class="pz-pill bg-muted text-muted-foreground">no CI binding</span></li>
+                          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2"><span class="pz-runs-repo-identity min-w-0 flex-1"><button class="block max-w-full truncate text-left font-mono text-xs font-semibold text-foreground hover:text-link hover:underline" type="button">northwind/mobile-app</button><span class="block truncate text-xs text-muted-foreground">58 runs · 44 decisive · develop · 536 files · index ready</span></span><span class="pz-pill bg-success-subtle text-success">84% pass</span><span class="pz-pill bg-attention-subtle text-attention">coverage 76%</span><span class="pz-pill bg-muted text-muted-foreground">shadow</span><span class="pz-pill bg-muted text-muted-foreground">no CI binding</span></li>
+                          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2"><span class="pz-runs-repo-identity min-w-0 flex-1"><button class="block max-w-full truncate text-left font-mono text-xs font-semibold text-foreground hover:text-link hover:underline" type="button">northwind/data-pipeline</button><span class="block truncate text-xs text-muted-foreground">41 runs · 32 decisive · main · 194 files · index ready</span></span><span class="pz-pill bg-success-subtle text-success">81% pass</span><span class="pz-pill bg-muted text-muted-foreground">coverage n/a</span><span class="pz-pill bg-muted text-muted-foreground">shadow</span><span class="pz-pill bg-muted text-muted-foreground">no CI binding</span></li>
+                          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2"><span class="pz-runs-repo-identity min-w-0 flex-1"><button class="block max-w-full truncate text-left font-mono text-xs font-semibold text-foreground hover:text-link hover:underline" type="button">northwind/design-system</button><span class="block truncate text-xs text-muted-foreground">15 runs · 9 decisive · main · 118 files · index ready</span></span><span class="pz-pill bg-muted text-muted-foreground">no decisive run</span><span class="pz-pill bg-muted text-muted-foreground">coverage n/a</span><span class="pz-pill bg-muted text-muted-foreground">shadow</span><span class="pz-pill bg-muted text-muted-foreground">no CI binding</span></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Start run dialog (not opened on the live site — it triggers a run; layout is a plausible reconstruction) -->
+              <div id="start-run" data-sheet hidden>
+                <div class="dialog-overlay" data-toggle="#start-run"></div>
+                <div class="dialog pz-portal lg:w-[520px]" role="dialog" aria-label="Start run">
+                  <div class="flex items-start justify-between gap-3">
+                    <div><h2 class="text-xl font-semibold">Start run</h2><p class="mt-1 text-sm text-muted-foreground">Pulse selects the tests the change can break, executes them and attests the verdict.</p></div>
+                    <button class="pbtn pbtn-ghost h-8 w-8" data-toggle="#start-run" aria-label="Close"><i data-lucide="x" class="h-4 w-4"></i></button>
+                  </div>
+                  <div class="space-y-4">
+                    <label class="block space-y-1.5 text-sm font-medium"><span>Repository</span><select class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"><option>northwind/storefront-api</option><option>northwind/storefront-web</option><option>northwind/billing-service</option><option>northwind/mobile-app</option><option>northwind/data-pipeline</option><option>northwind/design-system</option></select></label>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                      <label class="block space-y-1.5 text-sm font-medium"><span>Pull request</span><input class="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-sm" placeholder="#1204"></label>
+                      <label class="block space-y-1.5 text-sm font-medium"><span>Branch or commit</span><input class="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-sm" placeholder="main"></label>
+                    </div>
+                    <p class="rounded-md bg-muted p-3 text-xs text-muted-foreground">A manual run uses a warm-pool runner and appears in the list as <span class="font-mono">trigger:manual</span>.</p>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button class="pbtn pbtn-outline h-9 px-4 text-sm" data-toggle="#start-run">Cancel</button>
+                    <button class="pbtn pbtn-primary h-9 gap-1 px-4 text-sm" data-toggle="#start-run"><i data-lucide="play" class="h-3.5 w-3.5"></i>Start run</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- ============ PAGE CONTENT ENDS ============ -->
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ Icons + this page's behaviour ============ -->
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  const root = document.documentElement, sidebar = document.getElementById('sidebar');
+
+  // theme (remembered between mockup pages)
+  const setTheme = (t) => { root.classList.remove('light', 'dark'); root.classList.add(t); root.style.colorScheme = t; localStorage.setItem('aziron-mock-theme', t); };
+  setTheme(localStorage.getItem('aziron-mock-theme') || 'light');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark'));
+
+  // sidebar collapse (remembered between mockup pages)
+  const setSidebar = (open) => {
+    if (!sidebar) return;
+    sidebar.dataset.state = open ? 'expanded' : 'collapsed';
+    sidebar.dataset.collapsible = open ? '' : 'icon';
+    document.querySelectorAll('#sidebar-toggle [data-when]').forEach((i) => (i.hidden = i.dataset.when !== (open ? 'expanded' : 'collapsed')));
+    localStorage.setItem('aziron-mock-sidebar', open ? '1' : '0');
+  };
+  setSidebar(localStorage.getItem('aziron-mock-sidebar') !== '0');
+  document.getElementById('sidebar-toggle')?.addEventListener('click', () => setSidebar(sidebar.dataset.state !== 'expanded'));
+
+  // highlight the current sidebar entry and open its group
+  const active = document.body.dataset.navActive || '';
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    const n = a.dataset.nav;
+    if (n === active || n === active.split('/')[0]) a.dataset.active = 'true';
+  });
+  const openSub = (li, open) => { const ul = li.querySelector('.sb-sub'); if (!ul) return; ul.hidden = !open; li.querySelector('[data-toggle-sub]')?.classList.toggle('rotate-90', open); };
+  document.querySelectorAll('[data-group]').forEach((li) => openSub(li, li.dataset.group === active.split('/')[0]));
+  document.querySelectorAll('[data-toggle-sub]').forEach((b) => b.addEventListener('click', () => { const li = b.closest('[data-group]'); openSub(li, li.querySelector('.sb-sub').hidden); }));
+
+  // generic helpers: data-toggle="#id" shows/hides, data-tab="name" switches [data-tab-panel]
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) { const el = document.querySelector(t.dataset.toggle); if (el) el.hidden = !el.hidden; return; }
+    const tab = e.target.closest('[data-tab]');
+    if (tab) {
+      const scope = tab.closest('[data-tabs]') || document;
+      scope.querySelectorAll('[data-tab]').forEach((x) => (x.dataset.state = x === tab ? 'active' : 'inactive'));
+      scope.querySelectorAll('[data-tab-panel]').forEach((p) => (p.hidden = p.dataset.tabPanel !== tab.dataset.tab));
+    }
+  });
+
+  // ---- Pulse page behaviour ----
+  // popovers: a [data-pop] panel opened with data-toggle closes on outside click / Escape
+  const closePops = (except) => document.querySelectorAll('[data-pop]:not([hidden])').forEach((p) => { if (p !== except) p.hidden = true; });
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    const target = t ? document.querySelector(t.dataset.toggle) : null;
+    if (e.target.closest('[data-pop]') && !t) return;
+    closePops(target && target.matches('[data-pop]') ? target : null);
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); document.querySelectorAll('[data-sheet]:not([hidden])').forEach((s) => (s.hidden = true)); } });
+  // segmented controls: inside [data-seg], the clicked button gets data-on="true"
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-seg] > button, [data-seg] > [role=option]');
+    if (b) [...b.parentElement.children].forEach((x) => (x.dataset.on = String(x === b)));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aziron — Harness requests</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/aziron-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind (Play CDN) + this page's own theme config ============ -->
+<script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
+<script>
+  const withAlpha = (v) => ({ opacityValue }) =>
+    opacityValue !== undefined ? `oklch(from ${v} l c h / ${opacityValue})` : `oklch(from ${v} l c h / alpha)`;
+  const pair = (n, extra = {}) => ({ DEFAULT: withAlpha(`var(--${n})`), foreground: withAlpha(`var(--${n}-foreground)`), ...extra });
+  const typeScale = {
+    caption: ['0.75rem', { lineHeight: '1rem' }], overline: ['0.75rem', { lineHeight: '1rem' }],
+    'body-sm': ['0.875rem', { lineHeight: '1.25rem' }], label: ['0.875rem', { lineHeight: '1.25rem' }],
+    body: ['1rem', { lineHeight: '1.5rem' }], 'title-sm': ['1.125rem', { lineHeight: '1.75rem' }],
+    title: ['1.25rem', { lineHeight: '1.75rem' }], 'page-title': ['1.5rem', { lineHeight: '2rem' }],
+    metric: ['1.5rem', { lineHeight: '2rem' }], display: ['1.875rem', { lineHeight: '2.25rem' }],
+    'mono-sm': ['0.75rem', { lineHeight: '1rem' }],
+  };
+  tailwind.config = {
+    darkMode: ['class'],
+    theme: { extend: {
+      fontFamily: { sans: ['var(--font-sans)'], mono: ['var(--font-mono)'] },
+      fontSize: { ...typeScale, 'az-2xl': typeScale['page-title'] },
+      zIndex: { 29: '29', 30: '30', 50: '50' },
+      borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      colors: {
+        identity: Object.fromEntries(['blue','teal','violet','orange','rose','cyan','indigo','green','fuchsia','amber'].map((n) => [n, pair(`identity-${n}`)])),
+        background: withAlpha('var(--background)'), foreground: withAlpha('var(--foreground)'),
+        card: pair('card'), popover: pair('popover'),
+        primary: pair('primary', { text: withAlpha('var(--primary-text)'), subtle: withAlpha('var(--primary-subtle)') }),
+        link: { DEFAULT: withAlpha('var(--link)'), subtle: withAlpha('var(--link-subtle)') },
+        terminal: pair('terminal'),
+        secondary: pair('secondary'), muted: pair('muted'),
+        accent: pair('accent', { violet: withAlpha('var(--accent-violet)'), subtle: withAlpha('var(--accent-subtle)') }),
+        success: pair('success', { subtle: withAlpha('var(--success-subtle)'), 'subtle-hover': withAlpha('var(--success-subtle-hover)'), faint: withAlpha('var(--success-faint)') }),
+        info: pair('info', { subtle: withAlpha('var(--info-subtle)'), faint: withAlpha('var(--info-faint)') }),
+        warning: pair('warning', { subtle: withAlpha('var(--warning-subtle)'), 'subtle-hover': withAlpha('var(--warning-subtle-hover)'), faint: withAlpha('var(--warning-faint)'), strong: withAlpha('var(--warning-strong)'), 'strong-subtle': withAlpha('var(--warning-strong-subtle)') }),
+        destructive: pair('destructive', { text: withAlpha('var(--destructive-text)'), subtle: withAlpha('var(--destructive-subtle)'), wash: 'var(--destructive-wash)' }),
+        border: withAlpha('var(--border)'), input: withAlpha('var(--input)'), ring: withAlpha('var(--ring)'),
+        chart: { 1: withAlpha('var(--chart-1)'), 2: withAlpha('var(--chart-2)'), 3: withAlpha('var(--chart-3)'), 4: withAlpha('var(--chart-4)'), 5: withAlpha('var(--chart-5)') },
+        sidebar: {
+          DEFAULT: withAlpha('var(--sidebar)'), foreground: withAlpha('var(--sidebar-foreground)'),
+          primary: withAlpha('var(--sidebar-primary)'), 'primary-foreground': withAlpha('var(--sidebar-primary-foreground)'),
+          accent: withAlpha('var(--sidebar-accent)'), 'accent-foreground': withAlpha('var(--sidebar-accent-foreground)'),
+          border: withAlpha('var(--sidebar-border)'), ring: withAlpha('var(--sidebar-ring)'),
+        },
+      },
+    } },
+  };
+</script>
+
+<!-- ============ Theme tokens (light + dark), copied from the app ============ -->
+<style>
+:root {
+--radius: 0.5rem; --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --font-mono:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+monospace; --color-emerald-500: oklch(0.7044 0.1682 162.48);
+}
+.light,
+.dark,
+.graphite,
+.graphite-dark,
+.orange,
+.orange-dark,
+.amethyst,
+.amethyst-dark {
+--success-subtle-hover: color-mix(in srgb, var(--success) 10%, var(--success-subtle)); --warning-subtle-hover: color-mix(in srgb, var(--warning) 10%, var(--warning-subtle)); --success-faint: color-mix(in srgb, var(--success) 5%, var(--card)); --warning-faint: color-mix(in srgb, var(--warning) 5%, var(--card)); --info-faint: color-mix(in srgb, var(--info) 5%, var(--card)); --link-subtle: color-mix(in srgb, var(--link) 15%, var(--card));
+}
+.light,
+.graphite,
+.orange,
+.amethyst {
+--identity-blue: #bfdbfe; --identity-blue-foreground: #1e3a8a; --identity-teal: #99f6e4; --identity-teal-foreground: #134e4a; --identity-violet: #ddd6fe; --identity-violet-foreground: #4c1d95; --identity-orange: #fed7aa; --identity-orange-foreground: #7c2d12; --identity-rose: #fecdd3; --identity-rose-foreground: #881337; --identity-cyan: #a5f3fc; --identity-cyan-foreground: #164e63; --identity-indigo: #c7d2fe; --identity-indigo-foreground: #312e81; --identity-green: #bbf7d0; --identity-green-foreground: #14532d; --identity-fuchsia: #f5d0fe; --identity-fuchsia-foreground: #701a75; --identity-amber: #fde68a; --identity-amber-foreground: #78350f;
+}
+.dark,
+.graphite-dark,
+.orange-dark,
+.amethyst-dark {
+--identity-blue: #1e3a8a; --identity-blue-foreground: #bfdbfe; --identity-teal: #134e4a; --identity-teal-foreground: #99f6e4; --identity-violet: #4c1d95; --identity-violet-foreground: #ddd6fe; --identity-orange: #7c2d12; --identity-orange-foreground: #fed7aa; --identity-rose: #881337; --identity-rose-foreground: #fecdd3; --identity-cyan: #164e63; --identity-cyan-foreground: #a5f3fc; --identity-indigo: #312e81; --identity-indigo-foreground: #c7d2fe; --identity-green: #14532d; --identity-green-foreground: #bbf7d0; --identity-fuchsia: #701a75; --identity-fuchsia-foreground: #f5d0fe; --identity-amber: #78350f; --identity-amber-foreground: #fde68a;
+}
+.light {
+--background: oklch(0.984 0.003 248); --foreground: oklch(0.208 0.04 266); --card: oklch(1 0 0); --card-foreground: var(--foreground); --popover: oklch(1 0 0); --popover-foreground: var(--foreground); --muted: oklch(0.968 0.007 248); --muted-foreground: #5b6b80; --accent: #f1f5f9; --accent-foreground: var(--foreground); --border: oklch(0.929 0.013 255); --input: #76849a; --ring: oklch(0.511 0.262 269.3); --primary: oklch(0.511 0.262 269.3); --primary-foreground: oklch(0.985 0.002 248); --secondary: #e2e8f0; --secondary-foreground: var(--foreground); --destructive: #b91c1c; --destructive-foreground: #ffffff; --sidebar: oklch(0.965 0.004 248); --sidebar-foreground: oklch(0.25 0.02 264); --sidebar-primary: oklch(0.511 0.262 269.3); --sidebar-primary-foreground: oklch(1 0 0); --sidebar-accent: oklch(0.91 0.01 252); --sidebar-accent-foreground: oklch(0.145 0.04 266); --sidebar-border: oklch(0.91 0.01 252); --sidebar-ring: oklch(0.511 0.262 269.3); --chart-1: oklch(0.882 0.057 254); --chart-2: oklch(0.809 0.096 252); --chart-3: oklch(0.714 0.143 255); --chart-4: oklch(0.623 0.188 260); --chart-5: oklch(0.511 0.262 269); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(210 20% 95%); --custom-focus: oklch(0.511 0.262 269.3 / 0.35); --custom-destructive-focus: oklch(0.579 0.214 27.3 / 0.4); --custom-bg-input-30: oklch(1 0 0); --custom-bg-input-50: oklch(0.97 0 0); --custom-bg-input-80: oklch(0.922 0 0); --custom-bg-primary-10: oklch(0.145 0 0 / 0.05); --custom-dark-input: oklch(1 0 0 / 0); --custom-border-subtle: oklch(0 0 0 / 0.05); --opacity-30: oklch(1 0 0 / 0.7); --opacity-50: oklch(1 0 0 / 0.5); --opacity-80: oklch(1 0 0 / 0.2); --opacity-90: oklch(1 0 0 / 0.1); --opacity-100: oklch(1 0 0 / 0); --success: #056b40; --success-foreground: oklch(0.979 0.022 160); --success-ring: oklch(0.896 0.089 158); --warning: #93370d; --warning-foreground: oklch(0.985 0.02 92); --warning-ring: oklch(0.911 0.111 90); --info: #075985; --info-foreground: oklch(0.977 0.013 237); --info-ring: oklch(0.901 0.057 231); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.6787 0.1638 42.9937); --timeline-running-bg: oklch(0.5394 0.1562 42.9937 / 0.15); --radius: 0.5rem; --font-serif: 'Playfair Display', ui-serif, Georgia, serif; --shadow-x: 0px; --shadow-y: 5px; --shadow-blur: 10px; --shadow-spread: -2px; --shadow-color: #000000; --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04); --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.06); --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.06), 0 1px 3px 0 hsl(0 0% 0% / 0.08); --shadow-md: 0 2px 4px -1 hsl(0 0% 0% / 0.06), 0 4px 6px -1 hsl(0 0% 0% / 0.08); --shadow-lg: 0 4px 6px -2 hsl(0 0% 0% / 0.05), 0 10px 15px -3 hsl(0 0% 0% / 0.08); --shadow-xl: 0 8px 10px -4 hsl(0 0% 0% / 0.06), 0 20px 25px -5 hsl(0 0% 0% / 0.08); --shadow-2xl: 0 12px 32px -8 hsl(0 0% 0% / 0.12); --shadow: var(--shadow-sm); --az-primary: oklch(0.5461 0.2152 262.8809); --az-secondary: hsl(213 22.8% 17.3%); --br-az-primary: hsl(210 6.7% 23.9%); --success-subtle: #ecfdf3; --warning-subtle: #fffaeb; --warning-strong: #9a3412; --warning-strong-subtle: #fff7ed; --provider-google: #3f6212; --provider-google-subtle: #f7fee7; --info-subtle: #f0f9ff; --accent-violet: #6d28d9; --accent-subtle: #f5f3ff; --destructive-text: #b91c1c; --destructive-subtle: #fef2f2; --destructive-wash: color-mix(in oklch, var(--destructive-text) 3%, transparent); --link: #3443f9; --primary-text: #3443f9; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+.dark {
+--background: oklch(0.2101 0.0318 264.6645); --foreground: oklch(0.9842 0.0034 247.8575); --card: oklch(0.2297 0.032 260.004); --card-foreground: var(--foreground); --popover: oklch(0.2298 0.0321 260.3528); --popover-foreground: var(--foreground); --primary: oklch(0.5461 0.2152 262.8809); --primary-foreground: oklch(0.9842 0.0034 247.8575); --secondary: oklch(0.2781 0.0296 256.8479); --secondary-foreground: var(--foreground); --muted: oklch(0.2077 0.0398 265.7549); --muted-foreground: #a3b3c7; --accent: #1e293b; --accent-foreground: var(--foreground); --destructive: #f87171; --destructive-foreground: #450a0a; --border: oklch(0.3174 0.0358 256.8536); --input: #77869b; --ring: oklch(0.7137 0.1434 254.624); --font-serif: Playfair Display; --chart-2: oklch(0.8091 0.0956 251.8128); --chart-1: oklch(0.8823 0.0571 254.1284); --chart-3: oklch(0.7137 0.1434 254.624); --chart-4: oklch(0.6231 0.188 259.8145); --chart-5: oklch(0.5461 0.2152 262.8809); --sidebar: oklch(0.1757 0.0359 263.9859); --sidebar-background: oklch(0.1757 0.0359 263.9859); --sidebar-foreground: oklch(0.9276 0.0058 264.5313); --sidebar-primary: oklch(0.5461 0.2152 262.8809); --sidebar-primary-foreground: oklch(0.9842 0.0034 247.8575); --sidebar-accent: oklch(0.4882 0.2172 264.3763); --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855); --sidebar-border: oklch(0.3171 0.0353 255.3468); --sidebar-ring: oklch(0.5461 0.2152 262.8809); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(225 14% 18%); --opacity-30: oklch(0 0 0 / 0.699999988079071); --opacity-50: oklch(0 0 0 / 0.5); --opacity-80: oklch(0 0 0 / 0.20000000298023224); --opacity-90: oklch(0 0 0 / 0.10000000149011612); --opacity-100: oklch(0 0 0 / 0); --shadow: oklch(0 0 0 / 0.10000000149011612); --shadow-2xs: oklch(0 0 0 / 0.10000000149011612); --shadow-xs: oklch(0 0 0 / 0.10000000149011612); --shadow-sm: oklch(0 0 0 / 0.10000000149011612); --shadow-md: oklch(0 0 0 / 0.10000000149011612); --shadow-lg: oklch(0 0 0 / 0.10000000149011612); --shadow-xl: oklch(0 0 0 / 0.10000000149011612); --shadow-2xl: oklch(0 0 0 / 0.10000000149011612); --custom-focus: oklch(0.8711 0.0055 286.286 / 0.5); --custom-destructive-focus: oklch(0.3958 0.1331 25.723 / 0.4000000059604645); --custom-bg-input-30: oklch(1 0 89.8756 / 0.04500000178813934); --custom-bg-input-50: oklch(1 0 89.8756 / 0.09000000357627869); --custom-bg-input-80: oklch(1 0 89.8756 / 0.13500000536441803); --custom-bg-primary-10: oklch(1 0 89.8756 / 0.10000000149011612); --custom-dark-input: oklch(1 0 89.8756 / 0.15000000596046448); --custom-border-subtle: oklch(1 0 89.8756 / 0.10000000149011612); --success: #34d399; --success-foreground: oklch(0.2664 0.0628 152.9343); --success-ring: oklch(0.6271 0.1699 149.2138); --warning: #fbbf24; --warning-foreground: oklch(0.2161 0.0061 56.0434); --warning-ring: oklch(0.5553 0.1455 48.9975); --info: #38bdf8; --info-foreground: oklch(0.2935 0.0632 243.1571); --info-ring: oklch(0.5 0.1193 242.749); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.8686 0.1647 70.0804); --timeline-running-bg: oklch(0.7686 0.1647 70.0804 / 0.15); --az-accent: hsl(210 20% 7%); --tx-az-primary: hsl(210 40% 90%); --tx-az-primary-10: hsl(210 40% 98%); --radius: 0.5rem; --success-subtle: #123b2e; --warning-subtle: #43300b; --warning-strong: #fdba74; --warning-strong-subtle: #431f0d; --provider-google: #bef264; --provider-google-subtle: #283b12; --info-subtle: #102f43; --accent-violet: #c4b5fd; --accent-subtle: #30234d; --destructive-text: #fca5a5; --destructive-subtle: #471a1f; --destructive-wash: color-mix(in oklch, var(--destructive-text) 6%, transparent); --link: #8b9cff; --primary-text: #8b9cff; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+* { scrollbar-width: thin; scrollbar-color: var(--muted) var(--secondary); }
+html, body { height: 100%; }
+</style>
+
+<!-- ============ This page's component classes (edit freely; nothing is shared) ============ -->
+<style type="text/tailwindcss">
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+  }
+  @layer components {
+    /* sidebar */
+    .sb-label { @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-bold text-muted-foreground; }
+    .sb-btn { @apply flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span:last-child]:truncate; }
+    .sb-chevron { @apply absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .sb-sub { @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5; }
+    .sb-sub-btn { @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>span]:truncate; }
+    /* shadcn primitives used on this page */
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0; }
+    .btn-default { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .btn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-sm hover:opacity-85; }
+    .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .btn-destructive { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+    .btn-link { @apply text-link underline-offset-4 hover:underline; }
+    .btn-md { @apply h-9 px-4 py-2; }
+    .btn-sm { @apply h-8 rounded-md px-3 text-caption; }
+    .btn-lg { @apply h-10 rounded-md px-8; }
+    .btn-icon { @apply h-9 w-9; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-body shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-body-sm; }
+    .label { @apply text-label font-medium; }
+    .card { @apply rounded-xl border bg-card text-card-foreground shadow; }
+    .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium; }
+    .badge-success { @apply border-success/30 bg-success-subtle text-success; }
+    .badge-warning { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .badge-danger { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .badge-info { @apply border-info/30 bg-info-subtle text-info; }
+    .badge-neutral { @apply border-border bg-muted text-muted-foreground; }
+    .badge-accent { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .tabs-list { @apply inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground; }
+    .tabs-trigger { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-label font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow; }
+    .menu { @apply z-[400] min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md; }
+    .menu-item { @apply relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .dialog-overlay { @apply fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm; }
+    .dialog { @apply fixed left-1/2 top-1/2 z-[300] flex max-h-[95%] w-[90%] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-lg border border-border bg-background p-6 text-body-sm shadow-lg md:w-[80%] lg:w-[65%]; }
+  }
+  @layer components {
+    /* harness page frame */
+    .h-section { @apply rounded-lg border bg-card shadow-sm; }
+    .h-section-head { @apply flex flex-wrap items-start gap-x-3 gap-y-2 border-b px-4 py-3; }
+    .h-tabs { @apply inline-flex h-9 w-full items-center justify-start gap-5 border-b border-border text-muted-foreground; }
+    .h-tab { @apply -mb-px inline-flex h-9 items-center justify-center whitespace-nowrap rounded-none border-b-2 border-transparent px-1 py-1 text-label font-medium transition-all data-[state=active]:border-primary data-[state=active]:text-foreground; }
+    .seg { @apply inline-flex max-w-full flex-wrap gap-1 rounded-lg border bg-muted/50 p-1; }
+    .seg > button { @apply inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-label font-medium text-muted-foreground transition-colors hover:text-foreground; }
+    .seg > button[aria-selected="true"] { @apply bg-background text-foreground shadow-sm; }
+    .pill { @apply inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-caption font-medium; }
+    .pill-ok { @apply border-success/30 bg-success-subtle text-success; }
+    .pill-warn { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .pill-bad { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .pill-info { @apply border-info/30 bg-info-subtle text-info; }
+    .pill-muted { @apply border-border bg-muted text-muted-foreground; }
+    .pill-violet { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .dot { @apply h-2 w-2 flex-none rounded-[3px]; }
+    .select { @apply flex h-9 items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-body-sm shadow-sm; }
+    .sheet { @apply fixed inset-y-0 right-0 z-[300] flex h-full w-full flex-col gap-4 overflow-y-auto border-l bg-background p-6 shadow-lg sm:max-w-2xl; }
+    .th { @apply px-3 py-2 text-left text-caption font-medium text-muted-foreground; }
+    .td { @apply px-3 py-2.5 align-middle text-body-sm; }
+
+  }
+  /* collapsed (icon) sidebar */
+  #sidebar[data-collapsible="icon"] .sb-hide { display: none; }
+  #sidebar[data-collapsible="icon"] .sb-label { margin-top: -2rem; opacity: 0; }
+  #sidebar[data-collapsible="icon"] .sb-btn { width: 2rem; height: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+
+<!-- data-nav-active = which sidebar entry is highlighted on this page (see data-nav on the links) -->
+<body data-nav-active="harness/requests">
+<div class="flex h-svh min-h-svh w-full overflow-hidden" style="--sidebar-width:15rem;--sidebar-width-icon:3rem">
+
+  <!-- ====================== SIDEBAR ====================== -->
+  <aside id="sidebar" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="">
+    <div class="relative w-[--sidebar-width] bg-transparent transition-[width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon]"></div>
+    <div class="fixed inset-y-0 left-0 z-29 hidden h-svh w-[--sidebar-width] border-sidebar-border bg-sidebar transition-[left,right,width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon] md:flex">
+      <div class="flex h-full w-full flex-col bg-sidebar">
+
+        <!-- logo -->
+        <div class="flex flex-col gap-2 p-2">
+          <a href="../dashboard/index.html" aria-label="Go to dashboard" class="flex items-center justify-center gap-2 py-1">
+            <img src="../assets/aziron-logo.gif" alt="Aziron logo" class="h-8 w-8">
+            <img src="../assets/aziron-label-dark.svg" alt="Aziron" class="sb-hide h-6 w-[100px] dark:hidden">
+            <img src="../assets/aziron-label-white.svg" alt="Aziron" class="sb-hide hidden h-6 w-[100px] dark:block">
+          </a>
+        </div>
+
+        <!-- navigation -->
+        <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2 group-data-[collapsible=icon]:overflow-visible" style="scrollbar-gutter:stable">
+
+          <div class="relative flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">HOME</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="dashboard" href="../dashboard/index.html"><i data-lucide="sparkles"></i><span class="sb-hide">Dashboard</span></a></li>
+              <li><a class="sb-btn" data-nav="agents" href="../agents/index.html"><i data-lucide="bot"></i><span class="sb-hide">Agents</span></a></li>
+              <li><a class="sb-btn" data-nav="flows" href="../flows/index.html"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.85" class="h-4 w-4"><path d="M6.28582 3.42855C6.28582 3.16556 6.07263 2.95236 5.80964 2.95236H3.42873C3.16574 2.95236 2.95255 3.16556 2.95255 3.42855V6.05034C2.95273 6.31317 3.16585 6.52652 3.42873 6.52652H5.80964C6.07252 6.52652 6.28564 6.31317 6.28582 6.05034V3.42855ZM7.23819 6.05034C7.23801 6.83915 6.59849 7.47889 5.80964 7.47889H3.42873C2.63988 7.47889 2.00036 6.83915 2.00018 6.05034V3.42855C2.00018 2.63958 2.63977 2 3.42873 2H5.80964C6.59861 2 7.23819 2.63958 7.23819 3.42855V6.05034Z"/><path d="M21.0475 17.9497C21.0475 17.6867 20.8343 17.4735 20.5713 17.4735H18.1904C17.9274 17.4735 17.7142 17.6867 17.7142 17.9497V20.5715C17.7144 20.8343 17.9275 21.0476 18.1904 21.0476H20.5713C20.8342 21.0476 21.0473 20.8343 21.0475 20.5715V17.9497ZM21.9998 20.5715C21.9997 21.3603 21.3602 22 20.5713 22H18.1904C17.4015 22 16.762 21.3603 16.7618 20.5715V17.9497C16.7618 17.1607 17.4014 16.5211 18.1904 16.5211H20.5713C21.3603 16.5211 21.9998 17.1607 21.9998 17.9497V20.5715Z"/><path d="M13.6667 10.6891C13.6667 10.4261 13.4535 10.2129 13.1905 10.2129H10.8096C10.5466 10.2129 10.3334 10.4261 10.3334 10.6891V13.3109C10.3336 13.5737 10.5467 13.7871 10.8096 13.7871H13.1905C13.4533 13.7871 13.6665 13.5737 13.6667 13.3109V10.6891ZM14.619 13.3109C14.6188 14.0997 13.9793 14.7394 13.1905 14.7394H10.8096C10.0207 14.7394 9.38119 14.0997 9.38101 13.3109V10.6891C9.38101 9.90014 10.0206 9.26056 10.8096 9.26056H13.1905C13.9794 9.26056 14.619 9.90014 14.619 10.6891V13.3109Z"/><path d="M21.0475 11.0079V5.59595C21.0475 5.33296 20.8343 5.11977 20.5713 5.11977H7.23819V4.1674H20.5713C21.3603 4.1674 21.9998 4.80699 21.9998 5.59595V11.0079C21.9998 11.7968 21.3602 12.4364 20.5713 12.4364H16.0076V11.4841H20.5713C20.8342 11.4841 21.0474 11.2708 21.0475 11.0079Z"/><path d="M16.8255 10.3163C17.0179 10.1371 17.3196 10.1481 17.4989 10.3405C17.6781 10.5329 17.6671 10.8346 17.4747 11.0138L16.4684 11.9504L17.4784 12.9102C17.6687 13.0912 17.6767 13.392 17.4961 13.5826C17.315 13.7733 17.0134 13.7813 16.8227 13.6003L15.0789 11.9448L16.8255 10.3163Z"/><path d="M14.7218 18.0797C14.5293 17.9005 14.2277 17.9115 14.0484 18.1039C13.8692 18.2963 13.8802 18.598 14.0726 18.7773L15.0789 19.7138L14.0689 20.6736C13.8786 20.8546 13.8706 21.1554 14.0512 21.346C14.2323 21.5367 14.5338 21.5447 14.7246 21.3637L16.4684 19.7082L14.7218 18.0797Z"/><path d="M2.00018 18.7714V12.9289C2.00018 12.1399 2.63976 11.5003 3.42873 11.5003H9.62747V12.4527H3.42873C3.16574 12.4527 2.95255 12.6659 2.95255 12.9289V18.7714C2.95269 19.0343 3.16583 19.2476 3.42873 19.2476H15.7732V20.2H3.42873C2.63985 20.2 2.00032 19.5603 2.00018 18.7714Z"/></svg><span class="sb-hide">Flows</span></a></li>
+              <li><a class="sb-btn" data-nav="marketplace" href="../marketplace/index.html"><i data-lucide="store"></i><span class="sb-hide">Marketplace</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">PLATFORM</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="knowledge-hub" href="../knowledge-hub/index.html"><i data-lucide="brain"></i><span class="sb-hide">Knowledge Hub</span></a></li>
+              <li><a class="sb-btn" data-nav="vaults" href="../vaults/index.html"><i data-lucide="vault"></i><span class="sb-hide">Vaults</span></a></li>
+              <li class="relative" data-group="pulse">
+                <a class="sb-btn" data-nav="pulse" href="../pulse/pull-requests.html"><i data-lucide="radio-tower"></i><span class="sb-hide">Pulse</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Pulse" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="pulse/pull-requests" href="../pulse/pull-requests.html"><span>Pull requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/overview" href="../pulse/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/runs" href="../pulse/runs.html"><span>Runs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/security" href="../pulse/security.html"><span>Security</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/settings" href="../pulse/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li class="relative" data-group="harness">
+                <a class="sb-btn" data-nav="harness" href="../harness/overview.html"><i data-lucide="waypoints"></i><span class="sb-hide">Harness</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Harness" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="harness/overview" href="../harness/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/requests" href="../harness/requests.html"><span>Requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/virtual-keys" href="../harness/virtual-keys.html"><span>Virtual keys</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/plans" href="../harness/plans.html"><span>Plans</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/providers" href="../harness/providers.html"><span>Providers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/mcp-tools" href="../harness/mcp-tools.html"><span>MCP tools</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/request-limits" href="../harness/request-limits.html"><span>Request limits</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/connect-apps" href="../harness/connect-apps.html"><span>Connect apps</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/smart-routing" href="../harness/smart-routing.html"><span>Smart routing</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/audit" href="../harness/audit.html"><span>Audit</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="canvas" href="../canvas/index.html"><i data-lucide="layout-dashboard"></i><span class="sb-hide">Canvas</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">FINANCE</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="invoice">
+                <a class="sb-btn" data-nav="invoice" href="../invoice/reports.html"><i data-lucide="book-text"></i><span class="sb-hide">Invoice Management</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Invoice Management" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="invoice/reports" href="../invoice/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/invoices" href="../invoice/invoices.html"><span>Invoices</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/payments" href="../invoice/payments.html"><span>Payments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/credit-notes" href="../invoice/credit-notes.html"><span>Credit Notes</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/customers" href="../invoice/customers.html"><span>Customers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/projects" href="../invoice/projects.html"><span>Projects</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/currency-rates" href="../invoice/currency-rates.html"><span>Currency Rates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/user-management" href="../invoice/user-management.html"><span>User Management</span></a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">TALENT ACQUISITION</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="talent-assurance">
+                <a class="sb-btn" data-nav="talent-assurance" href="../talent-assurance/dashboard.html"><i data-lucide="book-text"></i><span class="sb-hide">Talent Assurance</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Talent Assurance" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/dashboard" href="../talent-assurance/dashboard.html"><span>Dashboard</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/jobs" href="../talent-assurance/jobs.html"><span>Jobs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/candidates" href="../talent-assurance/candidates.html"><span>Candidates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/interviews" href="../talent-assurance/interviews.html"><span>Interviews</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/assessments" href="../talent-assurance/assessments.html"><span>Assessments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/reports" href="../talent-assurance/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/audit-log" href="../talent-assurance/audit-log.html"><span>Audit log</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/settings" href="../talent-assurance/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="employee-referrals" href="../employee-referrals/index.html"><i data-lucide="users-round"></i><span class="sb-hide">Employee referrals</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">SUPPORT</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" href="#" title="Opens the support channel in Microsoft Teams"><i data-lucide="life-buoy"></i><span class="sb-hide">Support</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">ADMIN</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="insurance" href="../insurance/overview.html"><i data-lucide="shield"></i><span class="sb-hide">Insurance</span></a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- user menu -->
+        <div class="relative z-30 flex flex-col gap-2 bg-sidebar p-2">
+          <div id="user-menu" class="menu absolute bottom-full left-2 mb-1 w-56" hidden>
+            <a class="menu-item" href="../profile/overview.html"><i data-lucide="user"></i>My Profile</a>
+            <a class="menu-item" href="../settings/appearance.html"><i data-lucide="settings"></i>Settings</a>
+            <div class="-mx-1 my-1 h-px bg-muted"></div>
+            <a class="menu-item" href="../system/sign-out-confirm.html"><i data-lucide="log-out"></i>Sign out</a>
+          </div>
+          <button type="button" class="sb-btn h-auto px-2 py-2" data-toggle="#user-menu">
+            <i data-lucide="user-round"></i>
+            <div class="sb-hide grid flex-1 text-left leading-tight">
+              <span class="truncate text-sm font-medium">System Administrator</span>
+              <span class="truncate text-xs text-sidebar-foreground/70">admin@example.com</span>
+            </div>
+            <i data-lucide="chevron-up" class="sb-hide ml-auto"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================== MAIN ====================== -->
+  <main class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+    <div class="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+
+      <!-- top bar -->
+      <header class="flex flex-col gap-1 border-b bg-card px-4 py-2 sm:flex-row sm:justify-between sm:pr-4">
+        <div class="flex w-full">
+          <div class="flex flex-1 items-center gap-3">
+            <button type="button" id="sidebar-toggle" aria-label="Collapse sidebar" class="btn btn-ghost h-9 w-9 rounded-lg bg-background text-muted-foreground hover:text-foreground">
+              <i data-lucide="panel-left-close" data-when="expanded"></i>
+              <i data-lucide="panel-left-open" data-when="collapsed" hidden></i>
+            </button>
+            <!-- breadcrumb (leave empty on pages that have none) -->
+            <ol class="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
+              <!-- <li class="inline-flex items-center gap-1.5"><a class="hover:underline" href="#">Parent</a></li>
+                   <li><i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></li>
+                   <li class="font-normal text-foreground">Current</li> -->
+            </ol>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="theme-toggle" aria-label="Switch theme" class="btn btn-ghost h-9 w-9 rounded-full">
+              <i data-lucide="sun" class="dark:hidden"></i>
+              <i data-lucide="moon" class="hidden dark:block"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- page content -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div class="flex min-h-0 flex-1 overflow-hidden">
+          <div id="page" class="min-w-0 flex-1 overflow-y-auto">
+
+            <!-- ============ PAGE CONTENT STARTS ============ -->
+            <div class="flex min-h-full flex-col">
+              <div class="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
+                <!-- page header -->
+                <header class="flex flex-col gap-2">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <div class="flex min-w-0 items-center gap-2"><i data-lucide="history" class="h-5 w-5 flex-none text-muted-foreground"></i><h1 class="min-w-0 break-words text-page-title font-semibold">Requests</h1></div>
+                  </div>
+                  <p class="max-w-3xl text-body-sm text-muted-foreground">Every request sent through the gateway, newest first: who sent it, what it used and cost, and how it ended.</p>
+                </header>
+                <div data-tabs class="flex flex-col gap-4">
+                  <div class="seg self-start" role="tablist" aria-label="Requests, sessions or tool calls">
+                    <button type="button" role="tab" aria-selected="true" data-tab="requests" data-state="active">Requests</button>
+                    <button type="button" role="tab" aria-selected="false" data-tab="sessions" data-state="inactive">Sessions</button>
+                    <button type="button" role="tab" aria-selected="false" data-tab="tools" data-state="inactive">Tool calls</button>
+                  </div>
+                  <!-- tab: Requests -->
+                  <div data-tab-panel="requests" class="flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+                      <div class="relative w-full sm:w-auto sm:min-w-[12.5rem] sm:max-w-72 sm:flex-1 sm:basis-[12.5rem]"><i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"></i><input class="input h-9 text-ellipsis pl-8 text-body-sm" placeholder="Search by Request ID, user or model" aria-label="Search by Request ID, user or model"></div>
+                      <button type="button" class="select h-9 w-auto min-w-[9.5rem] bg-background"><span class="truncate text-left">Any outcome</span><i data-lucide="chevron-down" class="h-4 w-4 opacity-50"></i></button>
+                      <button type="button" class="select h-9 w-auto min-w-[9rem] bg-background"><span class="truncate text-left">All requests</span><i data-lucide="chevron-down" class="h-4 w-4 opacity-50"></i></button>
+                      <button class="btn btn-outline h-9 gap-1.5 px-3 text-body-sm"><i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>More filters</button>
+                      <div class="seg" role="tablist" aria-label="Time window">
+                        <button type="button" role="tab" aria-selected="false">Last hour</button>
+                        <button type="button" role="tab" aria-selected="false">24 hours</button>
+                        <button type="button" role="tab" aria-selected="true">7 days</button>
+                        <button type="button" role="tab" aria-selected="false">Older than 7 days</button>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <p class="min-w-0 text-caption text-muted-foreground">Showing <b class="text-foreground">1</b>–<b class="text-foreground">10</b> of <b class="text-foreground">8,420</b> requests <span>from the last 7 days</span>. Select a request to see what happened and why.</p>
+                      <div class="ml-auto flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-2"><span class="text-caption text-muted-foreground">Updated just now · refreshes every 10 seconds</span><button class="btn btn-outline btn-sm gap-1.5" type="button"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Refresh</button></span>
+                        <button class="btn btn-outline btn-sm gap-1.5"><i data-lucide="download" class="h-3.5 w-3.5"></i>Download this page (CSV)</button>
+                      </div>
+                    </div>
+                    <!-- requests table: click a row to open the detail sheet -->
+                    <div class="overflow-x-auto rounded-lg border bg-card">
+                      <table class="w-full min-w-[66rem] table-fixed text-body-sm">
+                        <colgroup><col class="w-[5rem]"><col class="w-[14.5%]"><col><col class="w-[9%]"><col class="w-[4.5rem]"><col class="w-[5rem]"><col class="w-[4.75rem]"><col class="w-[4.75rem]"><col class="w-[4.5rem]"><col class="w-[13rem]"></col></col></col></col></col></col></col></col></col></col></colgroup>
+                        <thead class="bg-muted/50">
+                          <tr class="whitespace-nowrap">
+                            <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Time</th>
+                            <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">User</th>
+                            <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Model</th>
+                            <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Key</th>
+                            <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Tokens in</th>
+                            <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">From cache</th>
+                            <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Tokens out</th>
+                            <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Cost</th>
+                            <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Duration</th>
+                            <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground pl-4">Outcome</th>
+                          </tr>
+                        </thead>
+                        <tbody class="border-t">
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:13:31</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">System Administrator</div>
+                                <div class="truncate text-caption text-muted-foreground">admin@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="truncate">plan</span></div>
+                              <div class="truncate text-muted-foreground">→ claude-sonnet-5-5</div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">platform-key</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">2</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">46.9k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">488</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.0144</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">4.1 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:13:26</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Nora Whitfield</div>
+                                <div class="truncate text-caption text-muted-foreground">nora.whitfield@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="shrink-0 rounded px-1 py-px text-overline font-semibold uppercase bg-info-subtle text-info">Standard</span><span class="truncate">auto</span></div>
+                              <div class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><span aria-label="Smart routing: show why" class="relative inline-flex h-[18px] w-5 flex-none items-center justify-center rounded border border-border bg-background text-muted-foreground"><i data-lucide="route" class="h-3 w-3"></i></span><span class="truncate">gpt-6-astra</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">nora-laptop</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">71.3k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">62.5k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">286</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.08</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">14.0 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:12:40</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Daniel Okafor</div>
+                                <div class="truncate text-caption text-muted-foreground">daniel.okafor@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="truncate">claude-fable-5</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">ci-runner</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">18.1k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">1.4k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.25</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">9.8 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:11:47</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Priya Raman</div>
+                                <div class="truncate text-caption text-muted-foreground">priya.raman@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="shrink-0 rounded px-1 py-px text-overline font-semibold uppercase bg-success-subtle text-success">Light</span><span class="truncate">auto</span></div>
+                              <div class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><span aria-label="Smart routing: show why" class="relative inline-flex h-[18px] w-5 flex-none items-center justify-center rounded border border-border bg-background text-muted-foreground"><i data-lucide="route" class="h-3 w-3"></i></span><span class="truncate">claude-haiku-4-5</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">support-bot</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">3.2k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">2.1k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">410</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.0031</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">1.6 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:09:49</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">System Administrator</div>
+                                <div class="truncate text-caption text-muted-foreground">admin@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="truncate">plan</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">platform-key</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">0</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">0</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">—</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-warn">Blocked</span><span class="truncate text-caption text-muted-foreground">Plan not permitted</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:09:37</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Marcus Lindqvist</div>
+                                <div class="truncate text-caption text-muted-foreground">marcus.lindqvist@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="shrink-0 rounded px-1 py-px text-overline font-semibold uppercase bg-accent-subtle text-accent-violet">Heavy</span><span class="truncate">auto</span></div>
+                              <div class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><span aria-label="Smart routing: show why" class="relative inline-flex h-[18px] w-5 flex-none items-center justify-center rounded border border-border bg-background text-muted-foreground"><i data-lucide="route" class="h-3 w-3"></i></span><span class="truncate">claude-opus-5-5</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">research-notebook</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">44.0k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">40.2k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">3.6k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.62</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">31.0 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:07:57</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Elena Sato</div>
+                                <div class="truncate text-caption text-muted-foreground">elena.sato@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="truncate">plan</span></div>
+                              <div class="truncate text-muted-foreground">→ gpt-6-astra</div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">data-pipeline</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">120.4k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">96.0k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">2.2k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.19</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">22.4 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-info">Fallback</span><span class="truncate text-caption text-muted-foreground">Step 2 answered</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:07:45</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Daniel Okafor</div>
+                                <div class="truncate text-caption text-muted-foreground">daniel.okafor@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="truncate">claude-sonnet-5-5</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">ci-runner</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">9.6k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">0</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">—</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">120.0 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-bad">Failed</span><span class="truncate text-caption text-muted-foreground">Provider timeout</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:06:12</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Tomas Becker</div>
+                                <div class="truncate text-caption text-muted-foreground">tomas.becker@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="shrink-0 rounded px-1 py-px text-overline font-semibold uppercase bg-success-subtle text-success">Light</span><span class="truncate">auto</span></div>
+                              <div class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><span aria-label="Smart routing: show why" class="relative inline-flex h-[18px] w-5 flex-none items-center justify-center rounded border border-border bg-background text-muted-foreground"><i data-lucide="route" class="h-3 w-3"></i></span><span class="truncate">gpt-6-astra-mini</span></div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">mobile-app-staging</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">1.1k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">96</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.0004</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">0.9 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                          <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40" data-toggle="#request-sheet">
+                            <td class="px-2 py-1.5 tabular-nums">
+                              <div class="text-body-sm">19:05:30</div>
+                              <div class="text-caption text-muted-foreground">22 Dec</div>
+                            </td>
+                            <td class="py-1.5 pl-2 pr-1">
+                              <div class="min-w-0 ">
+                                <div class="truncate text-body-sm">Hannah Brooks</div>
+                                <div class="truncate text-caption text-muted-foreground">hannah.brooks@example.com</div>
+                              </div>
+                            </td>
+                            <td class="px-2 py-1.5 font-mono text-mono-sm">
+                              <div class="flex min-w-0 items-center gap-1.5"><span class="truncate">plan</span></div>
+                              <div class="truncate text-muted-foreground">→ claude-sonnet-5-5</div>
+                            </td>
+                            <td class="truncate px-2 py-1.5 text-body-sm">platform-key</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">12.8k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">11.0k</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">920</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.0210</td>
+                            <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">6.3 s</td>
+                            <td class="overflow-hidden py-1.5 pl-4 pr-2"><span class="inline-flex max-w-full items-center gap-1.5"><span class="pill pill-ok">Succeeded</span></span></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <nav role="navigation" aria-label="pagination" class="flex w-auto justify-start pt-2">
+                        <ul class="flex items-center gap-0.5">
+                          <li>
+                            <a aria-label="Go to previous page" href="#" class="btn pointer-events-none h-8 px-4 py-2 !pl-1.5 text-caption opacity-50"><i data-lucide="chevron-left" class="h-4 w-4"></i><span class="hidden sm:block">Previous</span></a>
+                          </li>
+                          <li><a href="#" class="btn btn-outline h-8 w-8 text-caption">1</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">2</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">3</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">4</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">5</a></li>
+                          <li><a aria-label="Go to next page" href="#" class="btn btn-ghost h-8 px-4 py-2 !pr-1.5 text-caption"><span class="hidden sm:block">Next</span><i data-lucide="chevron-right" class="h-4 w-4"></i></a></li>
+                        </ul>
+                      </nav>
+                      <div class="ml-auto flex items-center gap-2 text-caption text-muted-foreground">
+                        Rows per page
+                        <button type="button" class="select h-9 w-auto h-8 w-20 bg-background"><span class="truncate text-left">50</span><i data-lucide="chevron-down" class="h-4 w-4 opacity-50"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- tab: Sessions -->
+                  <div data-tab-panel="sessions" hidden>
+                    <div class="flex flex-col gap-4">
+                      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+                        <div class="relative w-full sm:w-80"><i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"></i><input class="input h-9 text-ellipsis pl-8 text-body-sm" placeholder="Search by session ID or user" aria-label="Search by session ID or user"></div>
+                        <div class="seg" role="tablist" aria-label="Time window">
+                          <button type="button" role="tab" aria-selected="false">Last hour</button>
+                          <button type="button" role="tab" aria-selected="false">24 hours</button>
+                          <button type="button" role="tab" aria-selected="true">7 days</button>
+                          <button type="button" role="tab" aria-selected="false">30 days</button>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <p class="min-w-0 text-caption text-muted-foreground">Showing the newest <b class="text-foreground">7</b> of <b class="text-foreground">312</b> sessions with a request in the last 7 days. Each row counts only that time; select a session to see all of it, from its first request.</p>
+                        <div class="ml-auto flex flex-wrap items-center gap-2"><span class="inline-flex items-center gap-2"><span class="text-caption text-muted-foreground">Updated just now · refreshes every 10 seconds</span><button class="btn btn-outline btn-sm gap-1.5" type="button"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Refresh</button></span></div>
+                      </div>
+                      <div class="overflow-x-auto rounded-lg border bg-card">
+                        <table class="w-full text-body-sm">
+                          <thead class="bg-muted/50">
+                            <tr class="whitespace-nowrap border-b">
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Session</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">User</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Client</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Models</th>
+                              <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Requests</th>
+                              <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Tokens in</th>
+                              <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">From cache</th>
+                              <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Tokens out</th>
+                              <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Cost</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Last request</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_9f2c1e07a4</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Nora Whitfield</div>
+                                  <div class="truncate text-caption text-muted-foreground">nora.whitfield@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Claude Code</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">claude-sonnet-5-5 +1</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">48</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">2.1M</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">1.9M (90%)</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">38.2k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$4.80</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 19:13</td>
+                            </tr>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_41b7d0c2e9</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Marcus Lindqvist</div>
+                                  <div class="truncate text-caption text-muted-foreground">marcus.lindqvist@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Aziron platform</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">claude-opus-5-5</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">22</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">960.0k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">840.0k (88%)</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">21.4k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$6.15</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 19:09</td>
+                            </tr>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_c80a5513fd</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Daniel Okafor</div>
+                                  <div class="truncate text-caption text-muted-foreground">daniel.okafor@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Codex CLI</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">gpt-6-astra</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">64</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">3.4M</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">3.0M (88%)</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">52.0k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$3.10</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 18:58</td>
+                            </tr>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_02ee7a9b61</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Priya Raman</div>
+                                  <div class="truncate text-caption text-muted-foreground">priya.raman@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Aziron platform</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">claude-haiku-4-5</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">12</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">38.0k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">4.9k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.06</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 18:41</td>
+                            </tr>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_7d13f8a0c5</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Elena Sato</div>
+                                  <div class="truncate text-caption text-muted-foreground">elena.sato@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Cursor</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">gpt-6-astra +2</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">31</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">1.2M</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">1.0M (83%)</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">19.7k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$1.42</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 18:20</td>
+                            </tr>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_e5a9046b12</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Tomas Becker</div>
+                                  <div class="truncate text-caption text-muted-foreground">tomas.becker@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Claude Code</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">claude-fable-5</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">9</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">410.0k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">350.0k (85%)</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">11.3k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$4.60</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 17:52</td>
+                            </tr>
+                            <tr class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="max-w-[18rem] truncate px-2 py-2"><span class="font-mono text-mono-sm">sess_3b60c7d8ef</span></td>
+                              <td class="max-w-[13rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Hannah Brooks</div>
+                                  <div class="truncate text-caption text-muted-foreground">hannah.brooks@example.com</div>
+                                </div>
+                              </td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 text-body-sm">Aziron platform</td>
+                              <td class="max-w-[14rem] truncate px-2 py-2 font-mono text-mono-sm">gemini-3-pro</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">6</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">88.0k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">—</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">3.0k</td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums">$0.21</td>
+                              <td class="px-2 py-2 tabular-nums text-muted-foreground">22 Dec, 16:30</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- tab: Tool calls -->
+                  <div data-tab-panel="tools" hidden>
+                    <div class="flex flex-col gap-4">
+                      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+                        <div class="relative w-full sm:w-56"><i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"></i><input class="input h-9 text-ellipsis pl-8 text-body-sm" placeholder="Search by tool name" aria-label="Search by tool name"></div>
+                        <button type="button" class="select h-9 w-auto min-w-[8rem] bg-background"><span class="truncate text-left">Every key</span><i data-lucide="chevron-down" class="h-4 w-4 opacity-50"></i></button>
+                        <button type="button" class="select h-9 w-auto min-w-[8rem] bg-background"><span class="truncate text-left">Every client</span><i data-lucide="chevron-down" class="h-4 w-4 opacity-50"></i></button>
+                        <div class="seg" role="tablist" aria-label="Time window">
+                          <button type="button" role="tab" aria-selected="false">Last hour</button>
+                          <button type="button" role="tab" aria-selected="false">24 hours</button>
+                          <button type="button" role="tab" aria-selected="true">7 days</button>
+                          <button type="button" role="tab" aria-selected="false">All time</button>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <p class="min-w-0 text-caption text-muted-foreground"><b class="text-foreground">340</b> tool calls in the last 7 days. Select a call for its details.</p>
+                        <div class="ml-auto flex flex-wrap items-center gap-2"><span class="inline-flex items-center gap-2"><span class="text-caption text-muted-foreground">Updated just now · refreshes every 10 seconds</span><button class="btn btn-outline btn-sm gap-1.5" type="button"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Refresh</button></span></div>
+                      </div>
+                      <div class="overflow-x-auto rounded-lg border bg-card">
+                        <table class="w-full text-body-sm">
+                          <thead class="bg-muted/50">
+                            <tr class="whitespace-nowrap border-b">
+                              <th class="w-8 px-2 py-2"><span class="sr-only">Details</span></th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Time</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Tool</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Key</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Client</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Source</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">User</th>
+                              <th class="px-2 py-2 text-right text-caption font-medium text-muted-foreground">Duration</th>
+                              <th class="px-2 py-2 text-left text-caption font-medium text-muted-foreground">Outcome</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 19:14:03</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">text_create</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">platform-key</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Aziron platform</td>
+                              <td class="px-2 py-2 text-muted-foreground">Through the gateway</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">System Administrator</div>
+                                  <div class="truncate text-caption text-muted-foreground">admin@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">4 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-ok">Succeeded</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 19:03:14</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">file_list_available</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">platform-key</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Aziron platform</td>
+                              <td class="px-2 py-2 text-muted-foreground">Reported by Aziron</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">System Administrator</div>
+                                  <div class="truncate text-caption text-muted-foreground">admin@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">1 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-ok">Succeeded</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 18:58:52</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">process_pdf</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">support-bot</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Aziron platform</td>
+                              <td class="px-2 py-2 text-muted-foreground">Reported by Aziron</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Priya Raman</div>
+                                  <div class="truncate text-caption text-muted-foreground">priya.raman@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">15 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-bad">Failed</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 18:46:08</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">excel_create</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">data-pipeline</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Aziron platform</td>
+                              <td class="px-2 py-2 text-muted-foreground">Through the gateway</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Elena Sato</div>
+                                  <div class="truncate text-caption text-muted-foreground">elena.sato@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">86 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-ok">Succeeded</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 18:40:21</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">jira_search_issues</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">nora-laptop</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Claude Code</td>
+                              <td class="px-2 py-2 text-muted-foreground">Through the gateway</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Nora Whitfield</div>
+                                  <div class="truncate text-caption text-muted-foreground">nora.whitfield@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">412 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-ok">Succeeded</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 18:39:58</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">source_search</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">research-notebook</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Aziron platform</td>
+                              <td class="px-2 py-2 text-muted-foreground">Through the gateway</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Marcus Lindqvist</div>
+                                  <div class="truncate text-caption text-muted-foreground">marcus.lindqvist@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">3 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-bad">Failed</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 18:32:07</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">github_get_pull_request</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">ci-runner</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Codex CLI</td>
+                              <td class="px-2 py-2 text-muted-foreground">Through the gateway</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Daniel Okafor</div>
+                                  <div class="truncate text-caption text-muted-foreground">daniel.okafor@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">230 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-ok">Succeeded</span></td>
+                            </tr>
+                            <tr role="button" class="cursor-pointer whitespace-nowrap border-b align-middle last:border-0 hover:bg-muted/40">
+                              <td class="px-2 py-2 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
+                              <td class="px-2 py-2 font-mono text-mono-sm tabular-nums text-muted-foreground">22 Dec, 18:21:44</td>
+                              <td class="max-w-[16rem] truncate px-2 py-2 font-mono text-mono-sm">aziron_find_tools</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2 font-medium">platform-key</td>
+                              <td class="max-w-[10rem] truncate px-2 py-2">Aziron platform</td>
+                              <td class="px-2 py-2 text-muted-foreground">Reported by Aziron</td>
+                              <td class="max-w-[14rem] px-2 py-2 text-body-sm">
+                                <div class="min-w-0 ">
+                                  <div class="truncate text-body-sm">Hannah Brooks</div>
+                                  <div class="truncate text-caption text-muted-foreground">hannah.brooks@example.com</div>
+                                </div>
+                              </td>
+                              <td class="px-2 py-2 text-right font-mono text-mono-sm tabular-nums text-muted-foreground">11 ms</td>
+                              <td class="px-2 py-2"><span class="pill pill-ok">Succeeded</span></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <nav role="navigation" aria-label="pagination" class="flex w-auto justify-start pt-2">
+                        <ul class="flex items-center gap-0.5">
+                          <li>
+                            <a aria-label="Go to previous page" href="#" class="btn pointer-events-none h-8 px-4 py-2 !pl-1.5 text-caption opacity-50"><i data-lucide="chevron-left" class="h-4 w-4"></i><span class="hidden sm:block">Previous</span></a>
+                          </li>
+                          <li><a href="#" class="btn btn-outline h-8 w-8 text-caption">1</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">2</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">3</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">4</a></li>
+                          <li><a href="#" class="btn btn-ghost h-8 w-8 text-caption">5</a></li>
+                          <li><a aria-label="Go to next page" href="#" class="btn btn-ghost h-8 px-4 py-2 !pr-1.5 text-caption"><span class="hidden sm:block">Next</span><i data-lucide="chevron-right" class="h-4 w-4"></i></a></li>
+                        </ul>
+                      </nav>
+                    </div>
+                  </div>
+                </div>
+                <!-- request detail sheet (read-only; opens from a table row) -->
+                <div id="request-sheet" data-overlay hidden>
+                  <div class="dialog-overlay" data-toggle="#request-sheet"></div>
+                  <div role="dialog" class="sheet !gap-0">
+                    <button type="button" class="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100" aria-label="Close" data-toggle="#request-sheet"><i data-lucide="x" class="h-4 w-4"></i></button>
+                    <div class="flex flex-col space-y-1 text-left">
+                      <h2 class="flex flex-wrap items-center gap-2 text-body font-semibold text-foreground">Request detail</h2>
+                      <p class="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">22/12/2026, 19:13:31<span class="inline-flex items-center gap-1.5"><span class="font-medium">Request ID</span><button type="button" class="group inline-flex max-w-full items-center gap-1.5 rounded-md border bg-muted/60 px-1.5 py-0.5 font-mono text-mono-sm text-muted-foreground"><span class="truncate">req_5a1c9e02b7d44f10</span><i data-lucide="copy" class="h-3 w-3 flex-none opacity-50"></i></button></span></p>
+                    </div>
+                    <div class="mt-5 space-y-4">
+                      <div class="rounded-lg border border-success/30 bg-success-subtle px-4 py-3"><p class="text-body font-semibold">Succeeded</p><p class="mt-1 text-body-sm">claude-sonnet-5-5 answered in 4,094 ms.</p></div>
+                      <div class="rounded-lg border bg-muted/20 px-4 py-3">
+                        <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-body-sm">
+                          <dt class="text-muted-foreground">Model</dt>
+                          <dd class="min-w-0 break-words"><span class="font-mono text-mono-sm">plan</span><span class="text-muted-foreground">· answered by <span class="font-mono text-mono-sm">claude-sonnet-5-5</span></span></dd>
+                          <dt class="text-muted-foreground">Provider</dt>
+                          <dd class="min-w-0 break-words"><span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="dot bg-info"></span>claude-cli-shared</span><span class="inline-block whitespace-nowrap rounded-full border border-accent-violet/30 bg-accent-subtle px-1.5 py-0.5 text-overline font-semibold uppercase tracking-wider text-accent-violet">CLI seat</span></span></dd>
+                          <dt class="text-muted-foreground">Key</dt>
+                          <dd class="min-w-0 break-words">platform-key</dd>
+                          <dt class="text-muted-foreground">User</dt>
+                          <dd class="min-w-0 break-words">System Administrator <span class="ml-1.5 text-caption text-muted-foreground">@admin · admin@example.com</span></dd>
+                          <dt class="text-muted-foreground">Tokens in</dt>
+                          <dd class="min-w-0 break-words">2</dd>
+                          <dt class="text-muted-foreground">Read from cache</dt>
+                          <dd class="min-w-0 break-words">46,900</dd>
+                          <dt class="text-muted-foreground">Written to cache</dt>
+                          <dd class="min-w-0 break-words">1,900</dd>
+                          <dt class="text-muted-foreground">Tokens out</dt>
+                          <dd class="min-w-0 break-words">488</dd>
+                          <dt class="text-muted-foreground">Cost</dt>
+                          <dd class="min-w-0 break-words">$0.0144</dd>
+                          <dt class="text-muted-foreground">Duration</dt>
+                          <dd class="min-w-0 break-words">4,094 ms <span class="text-muted-foreground">· first token after 4,036 ms</span><span class="block text-caption text-muted-foreground">Gateway 28 ms, model 4,066 ms · in the gateway: database 10 ms, other 18 ms</span></dd>
+                        </dl>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button class="btn btn-outline h-7 gap-1 px-3 text-caption"><i data-lucide="link-2" class="h-3 w-3"></i>Copy link</button>
+                        <button class="btn btn-outline h-7 gap-1 px-3 text-caption"><i data-lucide="funnel" class="h-3 w-3"></i>This user’s requests</button>
+                        <button class="btn btn-outline h-7 gap-1 px-3 text-caption"><i data-lucide="funnel" class="h-3 w-3"></i>This key’s requests</button>
+                        <button class="btn btn-outline h-7 gap-1 px-3 text-caption"><i data-lucide="funnel" class="h-3 w-3"></i>This session’s requests</button>
+                        <button class="btn btn-outline h-7 gap-1 px-3 text-caption"><i data-lucide="funnel" class="h-3 w-3"></i>This model’s requests</button>
+                      </div>
+                      <section class="rounded-lg border">
+                        <h3>
+                          <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left" data-toggle="#sheet-sec-1"><i data-lucide="chevron-right" class="h-4 w-4 flex-none text-muted-foreground"></i><span class="flex-none text-body-sm font-medium">What was tried</span><span class="ml-auto min-w-0 truncate text-caption text-muted-foreground">1 attempt</span></button>
+                        </h3>
+                        <div id="sheet-sec-1" class="space-y-3 border-t px-3 py-3">
+                          <div class="overflow-x-auto rounded-lg border">
+                            <table class="w-full text-body-sm">
+                              <thead class="bg-muted/50 text-left text-muted-foreground">
+                                <tr>
+                                  <th class="px-2 py-2 text-caption font-medium">#</th>
+                                  <th class="px-2 py-2 text-caption font-medium">Provider and model</th>
+                                  <th class="px-2 py-2 text-caption font-medium">Result</th>
+                                  <th class="px-2 py-2 text-right text-caption font-medium">Duration</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr class="border-t align-top">
+                                  <td class="px-2 py-2 text-muted-foreground">1</td>
+                                  <td class="px-2 py-2">
+                                    <div class="flex items-center gap-1.5"><span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="dot bg-info"></span>claude-cli</span><span class="inline-block whitespace-nowrap rounded-full border border-accent-violet/30 bg-accent-subtle px-1.5 py-0.5 text-overline font-semibold uppercase tracking-wider text-accent-violet">CLI seat</span></div>
+                                    <div class="font-mono text-mono-sm text-muted-foreground">claude-sonnet-5-5</div>
+                                    <div class="text-caption text-muted-foreground">key claude-cli-shared · plan step 1</div>
+                                  </td>
+                                  <td class="px-2 py-2"><span class="pill pill-ok px-1.5">served</span></td>
+                                  <td class="whitespace-nowrap px-2 py-2 text-right font-mono tabular-nums text-muted-foreground">28 ms</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          <div class="space-y-2">
+                            <p class="text-caption text-muted-foreground">The steps of the plan as it is now, in order, and what became of each:</p>
+                            <div class="flex flex-col gap-2">
+                              <div class="relative flex items-center gap-3 rounded-lg border bg-card py-2.5 pl-2.5 pr-3.5 border-success/50">
+                                <span class="absolute left-[21px] w-px bg-border top-1/2 -bottom-2"></span><span class="relative z-10 grid h-6 w-6 flex-none place-items-center rounded-full border bg-background text-caption font-medium text-muted-foreground">1</span>
+                                <div class="min-w-0">
+                                  <div class="truncate text-caption font-semibold text-foreground">claude-sonnet-5-5</div>
+                                  <div class="mt-0.5 inline-flex items-center gap-1.5 font-mono text-mono-sm text-muted-foreground"><span class="dot bg-info"></span><span class="whitespace-nowrap">claude-cli-shared</span><span class="inline-block whitespace-nowrap rounded-full border border-accent-violet/30 bg-accent-subtle px-1.5 py-0.5 text-overline font-semibold uppercase tracking-wider text-accent-violet">seat</span></div>
+                                </div>
+                                <span class="ml-auto whitespace-nowrap rounded-full border px-2 py-0.5 text-caption text-muted-foreground">served</span><span class="ml-3 font-mono text-mono-sm text-success">28 ms</span>
+                              </div>
+                              <div class="relative flex items-center gap-3 rounded-lg border bg-card py-2.5 pl-2.5 pr-3.5 border-border opacity-45">
+                                <span class="absolute left-[21px] w-px bg-border -top-2 -bottom-2"></span><span class="relative z-10 grid h-6 w-6 flex-none place-items-center rounded-full border bg-background text-caption font-medium text-muted-foreground">2</span>
+                                <div class="min-w-0">
+                                  <div class="truncate text-caption font-semibold text-foreground">gpt-6-astra</div>
+                                  <div class="mt-0.5 inline-flex items-center gap-1.5 font-mono text-mono-sm text-muted-foreground"><span class="dot bg-success"></span><span class="whitespace-nowrap">openai-team</span></div>
+                                </div>
+                                <span class="ml-auto whitespace-nowrap rounded-full border px-2 py-0.5 text-caption text-muted-foreground">not reached</span>
+                              </div>
+                              <div class="relative flex items-center gap-3 rounded-lg border bg-card py-2.5 pl-2.5 pr-3.5 border-border opacity-45">
+                                <span class="absolute left-[21px] w-px bg-border -top-2 -bottom-2"></span><span class="relative z-10 grid h-6 w-6 flex-none place-items-center rounded-full border bg-background text-caption font-medium text-muted-foreground">3</span>
+                                <div class="min-w-0">
+                                  <div class="truncate text-caption font-semibold text-foreground">claude-opus-5-5</div>
+                                  <div class="mt-0.5 inline-flex items-center gap-1.5 font-mono text-mono-sm text-muted-foreground"><span class="dot bg-info"></span><span class="whitespace-nowrap">anthropic-main</span></div>
+                                </div>
+                                <span class="ml-auto whitespace-nowrap rounded-full border px-2 py-0.5 text-caption text-muted-foreground">not reached</span>
+                              </div>
+                              <div class="relative flex items-center gap-3 rounded-lg border bg-card py-2.5 pl-2.5 pr-3.5 border-border opacity-45">
+                                <span class="absolute left-[21px] w-px bg-border -top-2 bottom-1/2"></span><span class="relative z-10 grid h-6 w-6 flex-none place-items-center rounded-full border bg-background text-caption font-medium text-muted-foreground">4</span>
+                                <div class="min-w-0">
+                                  <div class="truncate text-caption font-semibold text-foreground">gemini-3-pro</div>
+                                  <div class="mt-0.5 inline-flex items-center gap-1.5 font-mono text-mono-sm text-muted-foreground"><span class="dot bg-accent-violet"></span><span class="whitespace-nowrap">gemini-shared</span></div>
+                                </div>
+                                <span class="ml-auto whitespace-nowrap rounded-full border px-2 py-0.5 text-caption text-muted-foreground">not reached</span>
+                              </div>
+                            </div>
+                            <p class="mt-1 text-caption text-muted-foreground">1 attempt, 28 ms spent in providers · 3 steps not reached · plan “Premium”</p>
+                          </div>
+                        </div>
+                      </section>
+                      <section class="rounded-lg border">
+                        <h3>
+                          <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left" data-toggle="#sheet-sec-2"><i data-lucide="chevron-right" class="h-4 w-4 flex-none text-muted-foreground"></i><span class="flex-none text-body-sm font-medium">Token split</span><span class="ml-auto min-w-0 truncate text-caption text-muted-foreground">Where the input and output tokens went</span></button>
+                        </h3>
+                        <div id="sheet-sec-2" class="space-y-3 border-t px-3 py-3" hidden>
+                          <div class="space-y-4 rounded-lg border bg-muted/20 px-4 py-3">
+                            <div class="space-y-2">
+                              <div class="flex flex-wrap items-baseline justify-between gap-2 text-caption"><span class="font-medium">Input tokens: 48,800</span><span class="text-muted-foreground">46.9k read from cache (96.1%)</span></div>
+                              <div class="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label="Input token split">
+                                <div class="h-full bg-slate-400" style="width: 27.5%;"></div>
+                                <div class="h-full bg-violet-500" style="width: 67.8%;"></div>
+                                <div class="h-full bg-sky-500" style="width: 0.5%;"></div>
+                                <div class="h-full bg-indigo-400" style="width: 0.5%;"></div>
+                                <div class="h-full bg-amber-500" style="width: 2.4%;"></div>
+                                <div class="h-full bg-amber-300" style="width: 1.9%;"></div>
+                              </div>
+                              <ul class="grid grid-cols-1 gap-x-6 gap-y-1 text-caption sm:grid-cols-2">
+                                <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-slate-400"></span><span class="min-w-0 flex-1 truncate">System prompt</span><span class="font-mono tabular-nums">13.4k</span><span class="w-12 text-right font-mono tabular-nums text-muted-foreground">27.5%</span></li>
+                                <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-violet-500"></span><span class="min-w-0 flex-1 truncate">Tool definitions</span><span class="font-mono tabular-nums">33.1k</span><span class="w-12 text-right font-mono tabular-nums text-muted-foreground">67.8%</span></li>
+                                <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-sky-500"></span><span class="min-w-0 flex-1 truncate">User messages</span><span class="font-mono tabular-nums">84</span><span class="w-12 text-right font-mono tabular-nums text-muted-foreground">0.2%</span></li>
+                                <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-indigo-400"></span><span class="min-w-0 flex-1 truncate">Assistant messages</span><span class="font-mono tabular-nums">96</span><span class="w-12 text-right font-mono tabular-nums text-muted-foreground">0.2%</span></li>
+                                <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-amber-500"></span><span class="min-w-0 flex-1 truncate">Tool results, sent again</span><span class="font-mono tabular-nums">1.2k</span><span class="w-12 text-right font-mono tabular-nums text-muted-foreground">2.4%</span></li>
+                                <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-sm bg-amber-300"></span><span class="min-w-0 flex-1 truncate">Tool results, new</span><span class="font-mono tabular-nums">0.9k</span><span class="w-12 text-right font-mono tabular-nums text-muted-foreground">1.9%</span></li>
+                              </ul>
+                            </div>
+                            <p class="text-caption"><span class="font-medium">Output tokens: 488</span><span class="text-muted-foreground">· 0 writing tool calls · 488 text</span></p>
+                            <div class="overflow-x-auto">
+                              <table class="w-full min-w-[32rem] text-caption">
+                                <thead>
+                                  <tr class="border-b">
+                                    <th class="px-2 py-1.5 text-left font-medium text-muted-foreground">Tool</th>
+                                    <th class="px-2 py-1.5 text-right font-medium text-muted-foreground">Definition</th>
+                                    <th class="px-2 py-1.5 text-right font-medium text-muted-foreground">Calls</th>
+                                    <th class="px-2 py-1.5 text-right font-medium text-muted-foreground">Results, new</th>
+                                    <th class="px-2 py-1.5 text-right font-medium text-muted-foreground">Results, sent again</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr class="border-b border-border/50 last:border-0">
+                                    <td class="px-2 py-1.5 font-mono">other</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">11.2k</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">1</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                  </tr>
+                                  <tr class="border-b border-border/50 last:border-0">
+                                    <td class="px-2 py-1.5 font-mono">read_file</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">422</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">2<span class="text-muted-foreground">(2 new)</span></td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">920</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                  </tr>
+                                  <tr class="border-b border-border/50 last:border-0">
+                                    <td class="px-2 py-1.5 font-mono">list_files</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">214</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">1</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">1.2k</td>
+                                  </tr>
+                                  <tr class="border-b border-border/50 last:border-0">
+                                    <td class="px-2 py-1.5 font-mono">search_code</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">388</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                    <td class="px-2 py-1.5 text-right font-mono tabular-nums">0</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            <button type="button" class="text-caption text-primary underline-offset-2">Show 16 unused tools (offered, never called)</button>
+                            <p class="text-caption text-muted-foreground">Estimated from the request text, then scaled so the parts add up to the 48,800 input tokens the provider measured. "New" was sent for the first time in this request; "sent again" is earlier history the conversation carries along.</p>
+                          </div>
+                          <button class="btn btn-outline h-7 px-3 text-caption">Token split for the whole session</button>
+                        </div>
+                      </section>
+                      <section class="rounded-lg border">
+                        <h3>
+                          <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left" data-toggle="#sheet-sec-3"><i data-lucide="chevron-right" class="h-4 w-4 flex-none text-muted-foreground"></i><span class="flex-none text-body-sm font-medium">Key, plan and client</span><span class="ml-auto min-w-0 truncate text-caption text-muted-foreground">Premium</span></button>
+                        </h3>
+                        <div id="sheet-sec-3" class="space-y-3 border-t px-3 py-3" hidden>
+                          <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-body-sm">
+                            <dt class="text-muted-foreground">Key ID</dt>
+                            <dd class="min-w-0 break-words">
+                              <button type="button" class="group inline-flex max-w-full items-center gap-1.5 rounded-md border bg-muted/60 px-1.5 py-0.5 font-mono text-mono-sm text-muted-foreground"><span class="truncate">key_3e81f0a2…</span><i data-lucide="copy" class="h-3 w-3 flex-none opacity-50"></i></button>
+                            </dd>
+                            <dt class="text-muted-foreground">Key created by</dt>
+                            <dd class="min-w-0 break-words">System Administrator<span class="ml-1.5 text-muted-foreground">admin@example.com</span></dd>
+                            <dt class="text-muted-foreground">Client</dt>
+                            <dd class="min-w-0 break-words">Aziron platform</dd>
+                            <dt class="text-muted-foreground">Plan</dt>
+                            <dd class="min-w-0 break-words">Premium</dd>
+                            <dt class="text-muted-foreground">Plan step</dt>
+                            <dd class="min-w-0 break-words">1 of 4</dd>
+                            <dt class="text-muted-foreground">Session</dt>
+                            <dd class="min-w-0 break-words">
+                              <button type="button" class="group inline-flex max-w-full items-center gap-1.5 rounded-md border bg-muted/60 px-1.5 py-0.5 font-mono text-mono-sm text-muted-foreground"><span class="truncate">sess_9f2c1e07a4</span><i data-lucide="copy" class="h-3 w-3 flex-none opacity-50"></i></button>
+                            </dd>
+                            <dt class="text-muted-foreground">Source address</dt>
+                            <dd class="min-w-0 break-words">203.0.113.24</dd>
+                          </dl>
+                        </div>
+                      </section>
+                      <section class="rounded-lg border">
+                        <h3>
+                          <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left" data-toggle="#sheet-sec-4"><i data-lucide="chevron-right" class="h-4 w-4 flex-none text-muted-foreground"></i><span class="flex-none text-body-sm font-medium">Other details</span><span class="ml-auto min-w-0 truncate text-caption text-muted-foreground">Stop reason, cost source, timing, reason code</span></button>
+                        </h3>
+                        <div id="sheet-sec-4" class="space-y-3 border-t px-3 py-3" hidden>
+                          <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-body-sm">
+                            <dt class="text-muted-foreground">Stop reason</dt>
+                            <dd class="min-w-0 break-words">end_turn</dd>
+                            <dt class="text-muted-foreground">Cost source</dt>
+                            <dd class="min-w-0 break-words">models.dev price of 2026-12-22</dd>
+                            <dt class="text-muted-foreground">Streamed</dt>
+                            <dd class="min-w-0 break-words">Yes</dd>
+                            <dt class="text-muted-foreground">Reason code</dt>
+                            <dd class="min-w-0 break-words">—</dd>
+                            <dt class="text-muted-foreground">Gateway instance</dt>
+                            <dd class="min-w-0 break-words">gw-2</dd>
+                          </dl>
+                        </div>
+                      </section>
+                      <section class="rounded-lg border">
+                        <h3>
+                          <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left" data-toggle="#sheet-sec-5"><i data-lucide="chevron-right" class="h-4 w-4 flex-none text-muted-foreground"></i><span class="flex-none text-body-sm font-medium">Everything recorded</span><span class="ml-auto min-w-0 truncate text-caption text-muted-foreground">The full record, as JSON</span></button>
+                        </h3>
+                        <div id="sheet-sec-5" class="space-y-3 border-t px-3 py-3" hidden>
+                          <pre class="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-mono-sm">{
+  "id": "req_5a1c9e02b7d44f10",
+  "ts": "2026-12-22T19:13:31Z",
+  "status": "ok",
+  "requested_model": "plan",
+  "model": "claude-sonnet-5-5",
+  "provider": "claude-cli-shared",
+  "key_id": "key_3e81f0a2c6d9",
+  "plan": "Premium",
+  "input_tokens": 2,
+  "cache_read_tokens": 46900,
+  "cache_write_tokens": 1900,
+  "output_tokens": 488,
+  "cost_usd": 0.0144,
+  "latency_ms": 4094,
+  "stop_reason": "end_turn"
+}</pre>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- ============ PAGE CONTENT ENDS ============ -->
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ Icons + this page's behaviour ============ -->
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  const root = document.documentElement, sidebar = document.getElementById('sidebar');
+
+  // theme (remembered between mockup pages)
+  const setTheme = (t) => { root.classList.remove('light', 'dark'); root.classList.add(t); root.style.colorScheme = t; localStorage.setItem('aziron-mock-theme', t); };
+  setTheme(localStorage.getItem('aziron-mock-theme') || 'light');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark'));
+
+  // sidebar collapse (remembered between mockup pages)
+  const setSidebar = (open) => {
+    if (!sidebar) return;
+    sidebar.dataset.state = open ? 'expanded' : 'collapsed';
+    sidebar.dataset.collapsible = open ? '' : 'icon';
+    document.querySelectorAll('#sidebar-toggle [data-when]').forEach((i) => (i.hidden = i.dataset.when !== (open ? 'expanded' : 'collapsed')));
+    localStorage.setItem('aziron-mock-sidebar', open ? '1' : '0');
+  };
+  setSidebar(localStorage.getItem('aziron-mock-sidebar') !== '0');
+  document.getElementById('sidebar-toggle')?.addEventListener('click', () => setSidebar(sidebar.dataset.state !== 'expanded'));
+
+  // highlight the current sidebar entry and open its group
+  const active = document.body.dataset.navActive || '';
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    const n = a.dataset.nav;
+    if (n === active || n === active.split('/')[0]) a.dataset.active = 'true';
+  });
+  const openSub = (li, open) => { const ul = li.querySelector('.sb-sub'); if (!ul) return; ul.hidden = !open; li.querySelector('[data-toggle-sub]')?.classList.toggle('rotate-90', open); };
+  document.querySelectorAll('[data-group]').forEach((li) => openSub(li, li.dataset.group === active.split('/')[0]));
+  document.querySelectorAll('[data-toggle-sub]').forEach((b) => b.addEventListener('click', () => { const li = b.closest('[data-group]'); openSub(li, li.querySelector('.sb-sub').hidden); }));
+
+  // generic helpers: data-toggle="#id" shows/hides, data-tab="name" switches [data-tab-panel]
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) { const el = document.querySelector(t.dataset.toggle); if (el) el.hidden = !el.hidden; return; }
+    const tab = e.target.closest('[data-tab]');
+    if (tab) {
+      const scope = tab.closest('[data-tabs]') || document;
+      scope.querySelectorAll('[data-tab]').forEach((x) => (x.dataset.state = x === tab ? 'active' : 'inactive'));
+      scope.querySelectorAll('[data-tab-panel]').forEach((p) => (p.hidden = p.dataset.tabPanel !== tab.dataset.tab));
+    }
+  });
+
+  // page behaviour: segmented pickers, Escape closes any open dialog or sheet
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.seg > button');
+    if (b) b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('[data-overlay]').forEach((el) => (el.hidden = true)); });
+
+</script>
+</body>
+</html>

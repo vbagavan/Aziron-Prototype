@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aziron — Pulse · Settings</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/aziron-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ============ Tailwind (Play CDN) + this page's own theme config ============ -->
+<script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
+<script>
+  const withAlpha = (v) => ({ opacityValue }) =>
+    opacityValue !== undefined ? `oklch(from ${v} l c h / ${opacityValue})` : `oklch(from ${v} l c h / alpha)`;
+  const pair = (n, extra = {}) => ({ DEFAULT: withAlpha(`var(--${n})`), foreground: withAlpha(`var(--${n}-foreground)`), ...extra });
+  const typeScale = {
+    caption: ['0.75rem', { lineHeight: '1rem' }], overline: ['0.75rem', { lineHeight: '1rem' }],
+    'body-sm': ['0.875rem', { lineHeight: '1.25rem' }], label: ['0.875rem', { lineHeight: '1.25rem' }],
+    body: ['1rem', { lineHeight: '1.5rem' }], 'title-sm': ['1.125rem', { lineHeight: '1.75rem' }],
+    title: ['1.25rem', { lineHeight: '1.75rem' }], 'page-title': ['1.5rem', { lineHeight: '2rem' }],
+    metric: ['1.5rem', { lineHeight: '2rem' }], display: ['1.875rem', { lineHeight: '2.25rem' }],
+    'mono-sm': ['0.75rem', { lineHeight: '1rem' }],
+  };
+  tailwind.config = {
+    darkMode: ['class'],
+    theme: { extend: {
+      boxShadow: { xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)' },
+      fontFamily: { sans: ['var(--font-sans)'], mono: ['var(--font-mono)'] },
+      fontSize: { ...typeScale, 'az-2xl': typeScale['page-title'] },
+      zIndex: { 29: '29', 30: '30', 50: '50' },
+      borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
+      colors: {
+        /* Pulse-only semantic colours */
+        danger: { DEFAULT: withAlpha('var(--pz-danger)'), subtle: withAlpha('var(--pz-danger-subtle)') },
+        attention: { DEFAULT: withAlpha('var(--pz-attention)'), subtle: withAlpha('var(--pz-attention-subtle)') },
+        attest: { DEFAULT: withAlpha('var(--pz-attest)'), subtle: withAlpha('var(--pz-attest-subtle)') },
+        'foreground-subtle': withAlpha('var(--pz-fg-subtle)'),
+        identity: Object.fromEntries(['blue','teal','violet','orange','rose','cyan','indigo','green','fuchsia','amber'].map((n) => [n, pair(`identity-${n}`)])),
+        background: withAlpha('var(--background)'), foreground: withAlpha('var(--foreground)'),
+        card: pair('card'), popover: pair('popover'),
+        primary: pair('primary', { text: withAlpha('var(--primary-text)'), subtle: withAlpha('var(--primary-subtle)') }),
+        link: { DEFAULT: withAlpha('var(--link)'), subtle: withAlpha('var(--link-subtle)') },
+        terminal: pair('terminal'),
+        secondary: pair('secondary'), muted: pair('muted'),
+        accent: pair('accent', { violet: withAlpha('var(--accent-violet)'), subtle: withAlpha('var(--accent-subtle)') }),
+        success: pair('success', { subtle: withAlpha('var(--success-subtle)'), 'subtle-hover': withAlpha('var(--success-subtle-hover)'), faint: withAlpha('var(--success-faint)') }),
+        info: pair('info', { subtle: withAlpha('var(--info-subtle)'), faint: withAlpha('var(--info-faint)') }),
+        warning: pair('warning', { subtle: withAlpha('var(--warning-subtle)'), 'subtle-hover': withAlpha('var(--warning-subtle-hover)'), faint: withAlpha('var(--warning-faint)'), strong: withAlpha('var(--warning-strong)'), 'strong-subtle': withAlpha('var(--warning-strong-subtle)') }),
+        destructive: pair('destructive', { text: withAlpha('var(--destructive-text)'), subtle: withAlpha('var(--destructive-subtle)'), wash: 'var(--destructive-wash)' }),
+        border: { DEFAULT: withAlpha('var(--border)'), muted: withAlpha('var(--pz-border-muted)') }, input: withAlpha('var(--input)'), ring: withAlpha('var(--ring)'),
+        chart: { 1: withAlpha('var(--chart-1)'), 2: withAlpha('var(--chart-2)'), 3: withAlpha('var(--chart-3)'), 4: withAlpha('var(--chart-4)'), 5: withAlpha('var(--chart-5)') },
+        sidebar: {
+          DEFAULT: withAlpha('var(--sidebar)'), foreground: withAlpha('var(--sidebar-foreground)'),
+          primary: withAlpha('var(--sidebar-primary)'), 'primary-foreground': withAlpha('var(--sidebar-primary-foreground)'),
+          accent: withAlpha('var(--sidebar-accent)'), 'accent-foreground': withAlpha('var(--sidebar-accent-foreground)'),
+          border: withAlpha('var(--sidebar-border)'), ring: withAlpha('var(--sidebar-ring)'),
+        },
+      },
+    } },
+  };
+</script>
+
+<!-- ============ Theme tokens (light + dark), copied from the app ============ -->
+<style>
+:root {
+--radius: 0.5rem; --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif; --font-mono:
+ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+monospace; --color-emerald-500: oklch(0.7044 0.1682 162.48);
+}
+.light,
+.dark,
+.graphite,
+.graphite-dark,
+.orange,
+.orange-dark,
+.amethyst,
+.amethyst-dark {
+--success-subtle-hover: color-mix(in srgb, var(--success) 10%, var(--success-subtle)); --warning-subtle-hover: color-mix(in srgb, var(--warning) 10%, var(--warning-subtle)); --success-faint: color-mix(in srgb, var(--success) 5%, var(--card)); --warning-faint: color-mix(in srgb, var(--warning) 5%, var(--card)); --info-faint: color-mix(in srgb, var(--info) 5%, var(--card)); --link-subtle: color-mix(in srgb, var(--link) 15%, var(--card));
+}
+.light,
+.graphite,
+.orange,
+.amethyst {
+--identity-blue: #bfdbfe; --identity-blue-foreground: #1e3a8a; --identity-teal: #99f6e4; --identity-teal-foreground: #134e4a; --identity-violet: #ddd6fe; --identity-violet-foreground: #4c1d95; --identity-orange: #fed7aa; --identity-orange-foreground: #7c2d12; --identity-rose: #fecdd3; --identity-rose-foreground: #881337; --identity-cyan: #a5f3fc; --identity-cyan-foreground: #164e63; --identity-indigo: #c7d2fe; --identity-indigo-foreground: #312e81; --identity-green: #bbf7d0; --identity-green-foreground: #14532d; --identity-fuchsia: #f5d0fe; --identity-fuchsia-foreground: #701a75; --identity-amber: #fde68a; --identity-amber-foreground: #78350f;
+}
+.dark,
+.graphite-dark,
+.orange-dark,
+.amethyst-dark {
+--identity-blue: #1e3a8a; --identity-blue-foreground: #bfdbfe; --identity-teal: #134e4a; --identity-teal-foreground: #99f6e4; --identity-violet: #4c1d95; --identity-violet-foreground: #ddd6fe; --identity-orange: #7c2d12; --identity-orange-foreground: #fed7aa; --identity-rose: #881337; --identity-rose-foreground: #fecdd3; --identity-cyan: #164e63; --identity-cyan-foreground: #a5f3fc; --identity-indigo: #312e81; --identity-indigo-foreground: #c7d2fe; --identity-green: #14532d; --identity-green-foreground: #bbf7d0; --identity-fuchsia: #701a75; --identity-fuchsia-foreground: #f5d0fe; --identity-amber: #78350f; --identity-amber-foreground: #fde68a;
+}
+.light {
+--background: oklch(0.984 0.003 248); --foreground: oklch(0.208 0.04 266); --card: oklch(1 0 0); --card-foreground: var(--foreground); --popover: oklch(1 0 0); --popover-foreground: var(--foreground); --muted: oklch(0.968 0.007 248); --muted-foreground: #5b6b80; --accent: #f1f5f9; --accent-foreground: var(--foreground); --border: oklch(0.929 0.013 255); --input: #76849a; --ring: oklch(0.511 0.262 269.3); --primary: oklch(0.511 0.262 269.3); --primary-foreground: oklch(0.985 0.002 248); --secondary: #e2e8f0; --secondary-foreground: var(--foreground); --destructive: #b91c1c; --destructive-foreground: #ffffff; --sidebar: oklch(0.965 0.004 248); --sidebar-foreground: oklch(0.25 0.02 264); --sidebar-primary: oklch(0.511 0.262 269.3); --sidebar-primary-foreground: oklch(1 0 0); --sidebar-accent: oklch(0.91 0.01 252); --sidebar-accent-foreground: oklch(0.145 0.04 266); --sidebar-border: oklch(0.91 0.01 252); --sidebar-ring: oklch(0.511 0.262 269.3); --chart-1: oklch(0.882 0.057 254); --chart-2: oklch(0.809 0.096 252); --chart-3: oklch(0.714 0.143 255); --chart-4: oklch(0.623 0.188 260); --chart-5: oklch(0.511 0.262 269); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(210 20% 95%); --custom-focus: oklch(0.511 0.262 269.3 / 0.35); --custom-destructive-focus: oklch(0.579 0.214 27.3 / 0.4); --custom-bg-input-30: oklch(1 0 0); --custom-bg-input-50: oklch(0.97 0 0); --custom-bg-input-80: oklch(0.922 0 0); --custom-bg-primary-10: oklch(0.145 0 0 / 0.05); --custom-dark-input: oklch(1 0 0 / 0); --custom-border-subtle: oklch(0 0 0 / 0.05); --opacity-30: oklch(1 0 0 / 0.7); --opacity-50: oklch(1 0 0 / 0.5); --opacity-80: oklch(1 0 0 / 0.2); --opacity-90: oklch(1 0 0 / 0.1); --opacity-100: oklch(1 0 0 / 0); --success: #056b40; --success-foreground: oklch(0.979 0.022 160); --success-ring: oklch(0.896 0.089 158); --warning: #93370d; --warning-foreground: oklch(0.985 0.02 92); --warning-ring: oklch(0.911 0.111 90); --info: #075985; --info-foreground: oklch(0.977 0.013 237); --info-ring: oklch(0.901 0.057 231); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.6787 0.1638 42.9937); --timeline-running-bg: oklch(0.5394 0.1562 42.9937 / 0.15); --radius: 0.5rem; --font-serif: 'Playfair Display', ui-serif, Georgia, serif; --shadow-x: 0px; --shadow-y: 5px; --shadow-blur: 10px; --shadow-spread: -2px; --shadow-color: #000000; --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04); --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.06); --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.06), 0 1px 3px 0 hsl(0 0% 0% / 0.08); --shadow-md: 0 2px 4px -1 hsl(0 0% 0% / 0.06), 0 4px 6px -1 hsl(0 0% 0% / 0.08); --shadow-lg: 0 4px 6px -2 hsl(0 0% 0% / 0.05), 0 10px 15px -3 hsl(0 0% 0% / 0.08); --shadow-xl: 0 8px 10px -4 hsl(0 0% 0% / 0.06), 0 20px 25px -5 hsl(0 0% 0% / 0.08); --shadow-2xl: 0 12px 32px -8 hsl(0 0% 0% / 0.12); --shadow: var(--shadow-sm); --az-primary: oklch(0.5461 0.2152 262.8809); --az-secondary: hsl(213 22.8% 17.3%); --br-az-primary: hsl(210 6.7% 23.9%); --success-subtle: #ecfdf3; --warning-subtle: #fffaeb; --warning-strong: #9a3412; --warning-strong-subtle: #fff7ed; --provider-google: #3f6212; --provider-google-subtle: #f7fee7; --info-subtle: #f0f9ff; --accent-violet: #6d28d9; --accent-subtle: #f5f3ff; --destructive-text: #b91c1c; --destructive-subtle: #fef2f2; --destructive-wash: color-mix(in oklch, var(--destructive-text) 3%, transparent); --link: #3443f9; --primary-text: #3443f9; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+.dark {
+--background: oklch(0.2101 0.0318 264.6645); --foreground: oklch(0.9842 0.0034 247.8575); --card: oklch(0.2297 0.032 260.004); --card-foreground: var(--foreground); --popover: oklch(0.2298 0.0321 260.3528); --popover-foreground: var(--foreground); --primary: oklch(0.5461 0.2152 262.8809); --primary-foreground: oklch(0.9842 0.0034 247.8575); --secondary: oklch(0.2781 0.0296 256.8479); --secondary-foreground: var(--foreground); --muted: oklch(0.2077 0.0398 265.7549); --muted-foreground: #a3b3c7; --accent: #1e293b; --accent-foreground: var(--foreground); --destructive: #f87171; --destructive-foreground: #450a0a; --border: oklch(0.3174 0.0358 256.8536); --input: #77869b; --ring: oklch(0.7137 0.1434 254.624); --font-serif: Playfair Display; --chart-2: oklch(0.8091 0.0956 251.8128); --chart-1: oklch(0.8823 0.0571 254.1284); --chart-3: oklch(0.7137 0.1434 254.624); --chart-4: oklch(0.6231 0.188 259.8145); --chart-5: oklch(0.5461 0.2152 262.8809); --sidebar: oklch(0.1757 0.0359 263.9859); --sidebar-background: oklch(0.1757 0.0359 263.9859); --sidebar-foreground: oklch(0.9276 0.0058 264.5313); --sidebar-primary: oklch(0.5461 0.2152 262.8809); --sidebar-primary-foreground: oklch(0.9842 0.0034 247.8575); --sidebar-accent: oklch(0.4882 0.2172 264.3763); --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855); --sidebar-border: oklch(0.3171 0.0353 255.3468); --sidebar-ring: oklch(0.5461 0.2152 262.8809); --code-block-bg: #111827; --code-block-body-bg: #020617; --code-block-foreground: #e2e8f0; --code-block-border: #1f2937; --code-inline-bg: hsl(225 14% 18%); --opacity-30: oklch(0 0 0 / 0.699999988079071); --opacity-50: oklch(0 0 0 / 0.5); --opacity-80: oklch(0 0 0 / 0.20000000298023224); --opacity-90: oklch(0 0 0 / 0.10000000149011612); --opacity-100: oklch(0 0 0 / 0); --shadow: oklch(0 0 0 / 0.10000000149011612); --shadow-2xs: oklch(0 0 0 / 0.10000000149011612); --shadow-xs: oklch(0 0 0 / 0.10000000149011612); --shadow-sm: oklch(0 0 0 / 0.10000000149011612); --shadow-md: oklch(0 0 0 / 0.10000000149011612); --shadow-lg: oklch(0 0 0 / 0.10000000149011612); --shadow-xl: oklch(0 0 0 / 0.10000000149011612); --shadow-2xl: oklch(0 0 0 / 0.10000000149011612); --custom-focus: oklch(0.8711 0.0055 286.286 / 0.5); --custom-destructive-focus: oklch(0.3958 0.1331 25.723 / 0.4000000059604645); --custom-bg-input-30: oklch(1 0 89.8756 / 0.04500000178813934); --custom-bg-input-50: oklch(1 0 89.8756 / 0.09000000357627869); --custom-bg-input-80: oklch(1 0 89.8756 / 0.13500000536441803); --custom-bg-primary-10: oklch(1 0 89.8756 / 0.10000000149011612); --custom-dark-input: oklch(1 0 89.8756 / 0.15000000596046448); --custom-border-subtle: oklch(1 0 89.8756 / 0.10000000149011612); --success: #34d399; --success-foreground: oklch(0.2664 0.0628 152.9343); --success-ring: oklch(0.6271 0.1699 149.2138); --warning: #fbbf24; --warning-foreground: oklch(0.2161 0.0061 56.0434); --warning-ring: oklch(0.5553 0.1455 48.9975); --info: #38bdf8; --info-foreground: oklch(0.2935 0.0632 243.1571); --info-ring: oklch(0.5 0.1193 242.749); --timeline-thinking: oklch(0.5461 0.2152 262.8809); --timeline-warning-ring: oklch(0.8686 0.1647 70.0804); --timeline-running-bg: oklch(0.7686 0.1647 70.0804 / 0.15); --az-accent: hsl(210 20% 7%); --tx-az-primary: hsl(210 40% 90%); --tx-az-primary-10: hsl(210 40% 98%); --radius: 0.5rem; --success-subtle: #123b2e; --warning-subtle: #43300b; --warning-strong: #fdba74; --warning-strong-subtle: #431f0d; --provider-google: #bef264; --provider-google-subtle: #283b12; --info-subtle: #102f43; --accent-violet: #c4b5fd; --accent-subtle: #30234d; --destructive-text: #fca5a5; --destructive-subtle: #471a1f; --destructive-wash: color-mix(in oklch, var(--destructive-text) 6%, transparent); --link: #8b9cff; --primary-text: #8b9cff; --primary-subtle: color-mix(in oklch, var(--primary-text) 8%, var(--card));
+}
+* { scrollbar-width: thin; scrollbar-color: var(--muted) var(--secondary); }
+html, body { height: 100%; }
+</style>
+
+<!-- ============ Pulse micro-frontend tokens + pz-* helpers (this page only) ============ -->
+<style>
+.pz-app, .pz-portal {
+  --pz-danger: #b91c1c; --pz-danger-subtle: #fee2e2; --pz-attention: #b45309; --pz-attention-subtle: #fef3c7;
+  --pz-attest: #7e22ce; --pz-attest-subtle: #f5eaff; --pz-border-muted: #eef2f7; --pz-fg-subtle: #58677b;
+  --success: #047857; --success-subtle: #d1fae5; --info: #0369a1; --info-subtle: #e0f2fe;
+  --muted-foreground: #58677b; --input: #758296; --link: #3443f9;
+  --link-subtle: color-mix(in oklab, var(--link) 14%, var(--card));
+  --primary-subtle: color-mix(in oklab, var(--primary) 14%, var(--card));
+  --color-border: var(--border); --color-muted: var(--muted); --color-card: var(--card); --color-primary: var(--primary);
+  --color-success: var(--success); --color-danger: var(--pz-danger); --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input); --color-link: var(--link); --color-foreground: var(--foreground); --color-skeleton: #e2e8f0;
+}
+.dark .pz-app, .dark .pz-portal {
+  --pz-danger: #fca5a5; --pz-danger-subtle: #471a1f; --pz-attention: #fbbf24; --pz-attention-subtle: #43300b;
+  --pz-attest: #cc9bfc; --pz-attest-subtle: #3b2160; --pz-border-muted: #2c3850; --pz-fg-subtle: #a3b3c7;
+  --success: #34d399; --success-subtle: #123b2e; --info: #7dd3fc; --info-subtle: #123149;
+  --muted-foreground: #a3b3c7; --input: #8391a7; --link: #a5b4fc; --color-skeleton: var(--secondary);
+}
+.pz-live-dot { position: relative; }
+.pz-live-dot::after { content: ""; background: currentcolor; border-radius: 9999px; animation: pz-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; position: absolute; inset: 0; }
+@keyframes pz-ping { 0% { opacity: 0.6; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.6); } }
+.pz-qbar-input { box-sizing: border-box; border: 1px solid var(--color-input); background: color-mix(in srgb, var(--color-muted) 60%, var(--color-card)); border-radius: 6px; align-items: center; height: 32px; display: flex; transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s; }
+.pz-qbar-input:focus-within { background: var(--color-card); border-color: var(--color-link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.pz-qbar-input input { min-width: 0; height: 100%; color: var(--color-foreground); background: none; border: 0; outline: none; flex: 1 1 0%; margin: 0; padding: 0 8px; line-height: normal; }
+.pz-qbar-input input::placeholder { color: var(--color-muted-foreground); }
+
+</style>
+
+<!-- ============ This page's component classes (edit freely; nothing is shared) ============ -->
+<style type="text/tailwindcss">
+  @layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground font-sans antialiased; }
+  }
+  @layer components {
+    /* sidebar */
+    .sb-label { @apply flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-bold text-muted-foreground; }
+    .sb-btn { @apply flex h-8 w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span:last-child]:truncate; }
+    .sb-chevron { @apply absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .sb-sub { @apply mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5; }
+    .sb-sub-btn { @apply flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm text-sidebar-foreground outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground [&>span]:truncate; }
+    /* shadcn primitives used on this page */
+    .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0; }
+    .btn-default { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .btn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .btn-secondary { @apply bg-secondary text-secondary-foreground shadow-sm hover:opacity-85; }
+    .btn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .btn-destructive { @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90; }
+    .btn-link { @apply text-link underline-offset-4 hover:underline; }
+    .btn-md { @apply h-9 px-4 py-2; }
+    .btn-sm { @apply h-8 rounded-md px-3 text-caption; }
+    .btn-lg { @apply h-10 rounded-md px-8; }
+    .btn-icon { @apply h-9 w-9; }
+    .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-body shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-body-sm; }
+    .label { @apply text-label font-medium; }
+    .card { @apply rounded-xl border bg-card text-card-foreground shadow; }
+    .badge { @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-caption font-medium; }
+    .badge-success { @apply border-success/30 bg-success-subtle text-success; }
+    .badge-warning { @apply border-warning/30 bg-warning-subtle text-warning; }
+    .badge-danger { @apply border-destructive-text/30 bg-destructive-subtle text-destructive-text; }
+    .badge-info { @apply border-info/30 bg-info-subtle text-info; }
+    .badge-neutral { @apply border-border bg-muted text-muted-foreground; }
+    .badge-accent { @apply border-accent-violet/30 bg-accent-subtle text-accent-violet; }
+    .tabs-list { @apply inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground; }
+    .tabs-trigger { @apply inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-label font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow; }
+    .menu { @apply z-[400] min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md; }
+    .menu-item { @apply relative flex w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0; }
+    .dialog-overlay { @apply fixed inset-0 z-[300] bg-background/80 backdrop-blur-sm; }
+    .dialog { @apply fixed left-1/2 top-1/2 z-[300] flex max-h-[95%] w-[90%] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-lg border border-border bg-background p-6 text-body-sm shadow-lg md:w-[80%] lg:w-[65%]; }
+  }
+  /* Pulse shorthands (expanded from the long utility strings the live app repeats) */
+  @layer components {
+    .pbtn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0; }
+    .pbtn-outline { @apply border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground; }
+    .pbtn-primary { @apply bg-primary text-primary-foreground shadow hover:bg-primary/90; }
+    .pbtn-ghost { @apply hover:bg-accent hover:text-accent-foreground; }
+    .pz-badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent px-2.5 py-0.5 font-mono text-xs font-semibold; }
+    .pz-pill { @apply inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-xs font-semibold; }
+    .pz-card { @apply overflow-hidden rounded-md border bg-card text-card-foreground shadow-sm; }
+    .pz-card-head { @apply flex shrink-0 flex-row flex-wrap items-center gap-x-2 gap-y-1 border-b border-border-muted px-4 py-2.5; }
+    .pop { @apply absolute z-50 flex max-h-[26rem] flex-col overflow-hidden rounded-md border bg-popover p-0 text-popover-foreground shadow-md; }
+    .pop-search { @apply grid h-8 grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 rounded-md border border-input bg-background px-2 focus-within:ring-1 focus-within:ring-ring; }
+    .pop-opt { @apply grid min-h-8 w-full items-center gap-2 rounded px-2.5 py-1.5 text-left text-sm hover:bg-link-subtle hover:text-link; }
+    .pop-group { @apply block px-2.5 pb-0.5 pt-2 text-xs font-semibold uppercase tracking-wider text-foreground-subtle; }
+    .avatar { @apply inline-flex h-4 w-4 flex-none items-center justify-center rounded-full text-[8px] font-bold leading-none; }
+
+  }
+  /* collapsed (icon) sidebar */
+  #sidebar[data-collapsible="icon"] .sb-hide { display: none; }
+  #sidebar[data-collapsible="icon"] .sb-label { margin-top: -2rem; opacity: 0; }
+  #sidebar[data-collapsible="icon"] .sb-btn { width: 2rem; height: 2rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+
+<!-- data-nav-active = which sidebar entry is highlighted on this page (see data-nav on the links) -->
+<body data-nav-active="pulse/settings">
+<div class="flex h-svh min-h-svh w-full overflow-hidden" style="--sidebar-width:15rem;--sidebar-width-icon:3rem">
+
+  <!-- ====================== SIDEBAR ====================== -->
+  <aside id="sidebar" class="group peer hidden text-sidebar-foreground md:block" data-state="expanded" data-collapsible="">
+    <div class="relative w-[--sidebar-width] bg-transparent transition-[width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon]"></div>
+    <div class="fixed inset-y-0 left-0 z-29 hidden h-svh w-[--sidebar-width] border-sidebar-border bg-sidebar transition-[left,right,width] duration-300 ease-out group-data-[collapsible=icon]:w-[--sidebar-width-icon] md:flex">
+      <div class="flex h-full w-full flex-col bg-sidebar">
+
+        <!-- logo -->
+        <div class="flex flex-col gap-2 p-2">
+          <a href="../dashboard/index.html" aria-label="Go to dashboard" class="flex items-center justify-center gap-2 py-1">
+            <img src="../assets/aziron-logo.gif" alt="Aziron logo" class="h-8 w-8">
+            <img src="../assets/aziron-label-dark.svg" alt="Aziron" class="sb-hide h-6 w-[100px] dark:hidden">
+            <img src="../assets/aziron-label-white.svg" alt="Aziron" class="sb-hide hidden h-6 w-[100px] dark:block">
+          </a>
+        </div>
+
+        <!-- navigation -->
+        <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2 group-data-[collapsible=icon]:overflow-visible" style="scrollbar-gutter:stable">
+
+          <div class="relative flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">HOME</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="dashboard" href="../dashboard/index.html"><i data-lucide="sparkles"></i><span class="sb-hide">Dashboard</span></a></li>
+              <li><a class="sb-btn" data-nav="agents" href="../agents/index.html"><i data-lucide="bot"></i><span class="sb-hide">Agents</span></a></li>
+              <li><a class="sb-btn" data-nav="flows" href="../flows/index.html"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.85" class="h-4 w-4"><path d="M6.28582 3.42855C6.28582 3.16556 6.07263 2.95236 5.80964 2.95236H3.42873C3.16574 2.95236 2.95255 3.16556 2.95255 3.42855V6.05034C2.95273 6.31317 3.16585 6.52652 3.42873 6.52652H5.80964C6.07252 6.52652 6.28564 6.31317 6.28582 6.05034V3.42855ZM7.23819 6.05034C7.23801 6.83915 6.59849 7.47889 5.80964 7.47889H3.42873C2.63988 7.47889 2.00036 6.83915 2.00018 6.05034V3.42855C2.00018 2.63958 2.63977 2 3.42873 2H5.80964C6.59861 2 7.23819 2.63958 7.23819 3.42855V6.05034Z"/><path d="M21.0475 17.9497C21.0475 17.6867 20.8343 17.4735 20.5713 17.4735H18.1904C17.9274 17.4735 17.7142 17.6867 17.7142 17.9497V20.5715C17.7144 20.8343 17.9275 21.0476 18.1904 21.0476H20.5713C20.8342 21.0476 21.0473 20.8343 21.0475 20.5715V17.9497ZM21.9998 20.5715C21.9997 21.3603 21.3602 22 20.5713 22H18.1904C17.4015 22 16.762 21.3603 16.7618 20.5715V17.9497C16.7618 17.1607 17.4014 16.5211 18.1904 16.5211H20.5713C21.3603 16.5211 21.9998 17.1607 21.9998 17.9497V20.5715Z"/><path d="M13.6667 10.6891C13.6667 10.4261 13.4535 10.2129 13.1905 10.2129H10.8096C10.5466 10.2129 10.3334 10.4261 10.3334 10.6891V13.3109C10.3336 13.5737 10.5467 13.7871 10.8096 13.7871H13.1905C13.4533 13.7871 13.6665 13.5737 13.6667 13.3109V10.6891ZM14.619 13.3109C14.6188 14.0997 13.9793 14.7394 13.1905 14.7394H10.8096C10.0207 14.7394 9.38119 14.0997 9.38101 13.3109V10.6891C9.38101 9.90014 10.0206 9.26056 10.8096 9.26056H13.1905C13.9794 9.26056 14.619 9.90014 14.619 10.6891V13.3109Z"/><path d="M21.0475 11.0079V5.59595C21.0475 5.33296 20.8343 5.11977 20.5713 5.11977H7.23819V4.1674H20.5713C21.3603 4.1674 21.9998 4.80699 21.9998 5.59595V11.0079C21.9998 11.7968 21.3602 12.4364 20.5713 12.4364H16.0076V11.4841H20.5713C20.8342 11.4841 21.0474 11.2708 21.0475 11.0079Z"/><path d="M16.8255 10.3163C17.0179 10.1371 17.3196 10.1481 17.4989 10.3405C17.6781 10.5329 17.6671 10.8346 17.4747 11.0138L16.4684 11.9504L17.4784 12.9102C17.6687 13.0912 17.6767 13.392 17.4961 13.5826C17.315 13.7733 17.0134 13.7813 16.8227 13.6003L15.0789 11.9448L16.8255 10.3163Z"/><path d="M14.7218 18.0797C14.5293 17.9005 14.2277 17.9115 14.0484 18.1039C13.8692 18.2963 13.8802 18.598 14.0726 18.7773L15.0789 19.7138L14.0689 20.6736C13.8786 20.8546 13.8706 21.1554 14.0512 21.346C14.2323 21.5367 14.5338 21.5447 14.7246 21.3637L16.4684 19.7082L14.7218 18.0797Z"/><path d="M2.00018 18.7714V12.9289C2.00018 12.1399 2.63976 11.5003 3.42873 11.5003H9.62747V12.4527H3.42873C3.16574 12.4527 2.95255 12.6659 2.95255 12.9289V18.7714C2.95269 19.0343 3.16583 19.2476 3.42873 19.2476H15.7732V20.2H3.42873C2.63985 20.2 2.00032 19.5603 2.00018 18.7714Z"/></svg><span class="sb-hide">Flows</span></a></li>
+              <li><a class="sb-btn" data-nav="marketplace" href="../marketplace/index.html"><i data-lucide="store"></i><span class="sb-hide">Marketplace</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">PLATFORM</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="knowledge-hub" href="../knowledge-hub/index.html"><i data-lucide="brain"></i><span class="sb-hide">Knowledge Hub</span></a></li>
+              <li><a class="sb-btn" data-nav="vaults" href="../vaults/index.html"><i data-lucide="vault"></i><span class="sb-hide">Vaults</span></a></li>
+              <li class="relative" data-group="pulse">
+                <a class="sb-btn" data-nav="pulse" href="../pulse/pull-requests.html"><i data-lucide="radio-tower"></i><span class="sb-hide">Pulse</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Pulse" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="pulse/pull-requests" href="../pulse/pull-requests.html"><span>Pull requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/overview" href="../pulse/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/runs" href="../pulse/runs.html"><span>Runs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/security" href="../pulse/security.html"><span>Security</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="pulse/settings" href="../pulse/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li class="relative" data-group="harness">
+                <a class="sb-btn" data-nav="harness" href="../harness/overview.html"><i data-lucide="waypoints"></i><span class="sb-hide">Harness</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Harness" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="harness/overview" href="../harness/overview.html"><span>Overview</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/requests" href="../harness/requests.html"><span>Requests</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/virtual-keys" href="../harness/virtual-keys.html"><span>Virtual keys</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/plans" href="../harness/plans.html"><span>Plans</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/providers" href="../harness/providers.html"><span>Providers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/mcp-tools" href="../harness/mcp-tools.html"><span>MCP tools</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/request-limits" href="../harness/request-limits.html"><span>Request limits</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/connect-apps" href="../harness/connect-apps.html"><span>Connect apps</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/smart-routing" href="../harness/smart-routing.html"><span>Smart routing</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="harness/audit" href="../harness/audit.html"><span>Audit</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="canvas" href="../canvas/index.html"><i data-lucide="layout-dashboard"></i><span class="sb-hide">Canvas</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">FINANCE</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="invoice">
+                <a class="sb-btn" data-nav="invoice" href="../invoice/reports.html"><i data-lucide="book-text"></i><span class="sb-hide">Invoice Management</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Invoice Management" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="invoice/reports" href="../invoice/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/invoices" href="../invoice/invoices.html"><span>Invoices</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/payments" href="../invoice/payments.html"><span>Payments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/credit-notes" href="../invoice/credit-notes.html"><span>Credit Notes</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/customers" href="../invoice/customers.html"><span>Customers</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/projects" href="../invoice/projects.html"><span>Projects</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/currency-rates" href="../invoice/currency-rates.html"><span>Currency Rates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="invoice/user-management" href="../invoice/user-management.html"><span>User Management</span></a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">TALENT ACQUISITION</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li class="relative" data-group="talent-assurance">
+                <a class="sb-btn" data-nav="talent-assurance" href="../talent-assurance/dashboard.html"><i data-lucide="book-text"></i><span class="sb-hide">Talent Assurance</span></a>
+                <button type="button" class="sb-chevron sb-hide" aria-label="Toggle Talent Assurance" data-toggle-sub><i data-lucide="chevron-right"></i></button>
+                <ul class="sb-sub sb-hide" hidden>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/dashboard" href="../talent-assurance/dashboard.html"><span>Dashboard</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/jobs" href="../talent-assurance/jobs.html"><span>Jobs</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/candidates" href="../talent-assurance/candidates.html"><span>Candidates</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/interviews" href="../talent-assurance/interviews.html"><span>Interviews</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/assessments" href="../talent-assurance/assessments.html"><span>Assessments</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/reports" href="../talent-assurance/reports.html"><span>Reports</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/audit-log" href="../talent-assurance/audit-log.html"><span>Audit log</span></a></li>
+                  <li><a class="sb-sub-btn" data-nav="talent-assurance/settings" href="../talent-assurance/settings.html"><span>Settings</span></a></li>
+                </ul>
+              </li>
+              <li><a class="sb-btn" data-nav="employee-referrals" href="../employee-referrals/index.html"><i data-lucide="users-round"></i><span class="sb-hide">Employee referrals</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">SUPPORT</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" href="#" title="Opens the support channel in Microsoft Teams"><i data-lucide="life-buoy"></i><span class="sb-hide">Support</span></a></li>
+            </ul>
+          </div>
+
+          <div class="relative mt-2 flex w-full min-w-0 flex-col p-0">
+            <div class="sb-label">ADMIN</div>
+            <ul class="flex w-full min-w-0 flex-col gap-1">
+              <li><a class="sb-btn" data-nav="insurance" href="../insurance/overview.html"><i data-lucide="shield"></i><span class="sb-hide">Insurance</span></a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- user menu -->
+        <div class="relative z-30 flex flex-col gap-2 bg-sidebar p-2">
+          <div id="user-menu" class="menu absolute bottom-full left-2 mb-1 w-56" hidden>
+            <a class="menu-item" href="../profile/overview.html"><i data-lucide="user"></i>My Profile</a>
+            <a class="menu-item" href="../settings/appearance.html"><i data-lucide="settings"></i>Settings</a>
+            <div class="-mx-1 my-1 h-px bg-muted"></div>
+            <a class="menu-item" href="../system/sign-out-confirm.html"><i data-lucide="log-out"></i>Sign out</a>
+          </div>
+          <button type="button" class="sb-btn h-auto px-2 py-2" data-toggle="#user-menu">
+            <i data-lucide="user-round"></i>
+            <div class="sb-hide grid flex-1 text-left leading-tight">
+              <span class="truncate text-sm font-medium">System Administrator</span>
+              <span class="truncate text-xs text-sidebar-foreground/70">admin@example.com</span>
+            </div>
+            <i data-lucide="chevron-up" class="sb-hide ml-auto"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ====================== MAIN ====================== -->
+  <main class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+    <div class="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+
+      <!-- top bar -->
+      <header class="flex flex-col gap-1 border-b bg-card px-4 py-2 sm:flex-row sm:justify-between sm:pr-4">
+        <div class="flex w-full">
+          <div class="flex flex-1 items-center gap-3">
+            <button type="button" id="sidebar-toggle" aria-label="Collapse sidebar" class="btn btn-ghost h-9 w-9 rounded-lg bg-background text-muted-foreground hover:text-foreground">
+              <i data-lucide="panel-left-close" data-when="expanded"></i>
+              <i data-lucide="panel-left-open" data-when="collapsed" hidden></i>
+            </button>
+            <!-- breadcrumb (leave empty on pages that have none) -->
+            <ol class="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
+              <!-- <li class="inline-flex items-center gap-1.5"><a class="hover:underline" href="#">Parent</a></li>
+                   <li><i data-lucide="chevron-right" class="h-3.5 w-3.5"></i></li>
+                   <li class="font-normal text-foreground">Current</li> -->
+            </ol>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="theme-toggle" aria-label="Switch theme" class="btn btn-ghost h-9 w-9 rounded-full">
+              <i data-lucide="sun" class="dark:hidden"></i>
+              <i data-lucide="moon" class="hidden dark:block"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- page content -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div class="flex min-h-0 flex-1 overflow-hidden">
+          <div id="page" class="min-w-0 flex-1 overflow-y-auto">
+
+            <!-- ============ PAGE CONTENT STARTS ============ -->
+            <div class="pz-app pz-app-chromeless w-full bg-background px-4 pb-0 pt-6 text-foreground">
+              <div class="flex min-h-full flex-col gap-5 pb-8" data-tabs>
+
+                <!-- page header -->
+                <header class="flex flex-wrap items-start justify-between gap-3">
+                  <div><h1 class="text-2xl font-semibold tracking-tight">Settings</h1><p class="mt-1 text-sm text-muted-foreground">Northwind Labs</p></div>
+                  <div class="flex items-center gap-2">
+                    <button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Re-sync</button>
+                    <button class="pbtn h-8 px-2.5 text-sm pbtn-primary" disabled><i data-lucide="save" class="h-3.5 w-3.5"></i>Saved</button>
+                  </div>
+                </header>
+                <p class="rounded-lg border border-dashed bg-card px-3 py-2 text-xs text-muted-foreground">Risk-budget, rollout, and notification preferences persist on save. Project onboarding, governance, and credential rotation remain read-only until their APIs are wired.</p>
+
+                <!-- settings section nav -->
+                <nav aria-label="Settings sections" class="flex gap-1 overflow-x-auto rounded-lg border border-input bg-background p-1 shadow-sm">
+                  <button data-tab="connections" data-state="active" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="plug" class="h-4 w-4"></i>Connections</button>
+                  <button data-tab="repositories" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="git-branch" class="h-4 w-4"></i>Repositories</button>
+                  <button data-tab="risk" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i>Risk budget</button>
+                  <button data-tab="rollout" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="toggle-right" class="h-4 w-4"></i>Rollout mode</button>
+                  <button data-tab="runtime" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="server-cog" class="h-4 w-4"></i>Runtime</button>
+                  <button data-tab="pipeline" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><span class="text-muted-foreground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h4a2 2 0 0 1 2 2v7"></path></svg></span>Pipeline</button>
+                  <button data-tab="notifications" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="bell" class="h-4 w-4"></i>Notifications</button>
+                  <button data-tab="rulebooks" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="layers" class="h-4 w-4"></i>Rulebooks</button>
+                  <button data-tab="team" data-state="inactive" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"><i data-lucide="key-round" class="h-4 w-4"></i>Team & access</button>
+                </nav>
+
+                <!-- section: connections -->
+                <div data-tab-panel="connections" class="space-y-4">
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="plug" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Connections</h2></div></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Manage the services connected to Pulse.</p></div>
+                    <div class="divide-y">
+                      <div class="items-center gap-4 space-y-3 px-4 py-3 md:grid md:grid-cols-[16rem_minmax(22rem,1fr)_8.5rem] md:space-y-0">
+                        <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg border bg-background"><i data-lucide="github" class="h-5 w-5"></i></span><div><p class="text-sm font-semibold">GitHub</p><div class="mt-1 flex items-center gap-1.5"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>connected</span><span class="rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">live</span></div></div></div>
+                        <div class="min-w-0 text-sm"><p>6 repos linked · 6 indexed · 9 available</p><p class="mt-0.5 truncate text-xs text-muted-foreground">admin@example.com · App Connect OAuth · per-user repo access</p></div>
+                        <div class="md:text-right"><button data-goto-section="repositories" class="pbtn h-8 px-2.5 text-sm pbtn-outline">Manage repos</button></div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="git-branch" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Bitbucket Cloud</h2></div><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Refresh Bitbucket</button></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Connect your Bitbucket Cloud workspace, then link repositories for Pulse indexing, reviews, scans and fixes.</p></div>
+                    <div class="space-y-4 p-4">
+                      <p class="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">Bitbucket integration is not configured on this Pulse deployment</p>
+                      <div class="rounded-lg border bg-background p-3">
+                        <h3 class="text-sm font-semibold">Install Pulse in Bitbucket</h3>
+                        <p class="mt-1 text-xs text-muted-foreground">Install the Pulse app in your workspace, then connect it here. Automated reviews and fixes use the app identity.</p>
+                        <div class="mt-3 flex flex-wrap items-end gap-2"><label class="block text-xs font-medium min-w-[14rem] flex-1"><span class="mb-1 block">Workspace ID</span><input class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="northwind-labs"></label><button class="pbtn h-8 px-2.5 text-sm pbtn-outline">Create connection code</button><a href="#" class="pbtn h-8 px-2.5 text-sm pbtn-ghost text-link">Pulse app setup<i data-lucide="external-link" class="h-3.5 w-3.5"></i></a></div>
+                      </div>
+                      <div class="rounded-lg border bg-background p-3">
+                        <h3 class="text-sm font-semibold">Discover and link repositories</h3>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"><label class="block text-xs font-medium">Connected workspace<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>Select connected workspace</option></select></label><label class="block text-xs font-medium">Repository<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" disabled><option>Select repository</option></select></label><button class="pbtn h-8 px-2.5 text-sm pbtn-primary" disabled>Link repository to Pulse</button></div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="ticket" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Jira</h2></div></div>
+                    <div class="space-y-3 p-4">
+                      <p class="text-sm text-muted-foreground">Create Jira Bugs directly from Security findings. <a class="text-link hover:underline" href="../settings/integration.html">Open Integrations</a> to manage your Jira account.</p>
+                      <p class="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">Choose your Jira integration and a Bug project in Settings</p>
+                      <div class="max-w-xl space-y-3">
+                        <p class="text-xs text-muted-foreground">Choose the Jira destination for this organization’s security findings. Tickets use issue type Bug.</p>
+                        <label class="block text-xs font-medium">Jira connection<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>Select a Jira connection</option><option>Northwind Labs Jira (admin@example.com)</option></select></label>
+                        <p class="text-xs text-muted-foreground">Connect your Jira account in Integrations, then return here to choose the project.</p>
+                        <label class="block text-xs font-medium">Jira project<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" disabled><option>Select a Bug-capable project</option></select></label>
+                        <div class="flex flex-wrap gap-2"><button class="pbtn h-8 px-2.5 text-sm pbtn-primary" disabled>Save Jira settings</button><button class="pbtn h-8 px-2.5 text-sm pbtn-outline">Refresh Jira access</button></div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="shield" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Snyk</h2></div></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Optional commercial scanning alongside Pulse’s open-source tools. Configure it here to include Snyk in repository security scans.</p></div>
+                    <div class="space-y-3 p-4">
+                      <p class="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">Configure Snyk in Settings to enable commercial scanning</p>
+                      <div class="max-w-xl space-y-3">
+                        <label class="block text-xs font-medium"><span class="mb-1 block">Snyk organization ID</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="00000000-0000-0000-0000-000000000000" value=""></label>
+                        <label class="block text-xs font-medium">Snyk region<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>US 01</option><option>US 02</option><option>Europe</option><option>Australia</option></select></label>
+                        <label class="block text-xs font-medium"><span class="mb-1 block">Snyk automation token</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""></label>
+                        <label class="flex items-start gap-2 text-xs"><input type="checkbox" class="mt-0.5 size-4 accent-primary" checked><span><b class="font-semibold">Dependency scanning</b> — npm lockfiles; sends dependency metadata to Snyk.</span></label>
+                        <label class="flex items-start gap-2 text-xs"><input type="checkbox" class="mt-0.5 size-4 accent-primary"><span><b class="font-semibold">Code scanning</b> — allow source files to be shared with Snyk for cloud analysis.</span></label>
+                        <p class="text-xs text-muted-foreground">Use an automation token with access to this organization. Your Snyk subscription and scan allowances apply.</p>
+                        <button class="pbtn h-8 px-2.5 text-sm pbtn-primary" disabled>Save Snyk settings</button>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="radar" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">SonarQube</h2></div></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Include vulnerabilities from your self-hosted SonarQube in Pulse Security. Choose the existing project for each repository.</p><p>Map the project’s main analysis to this repository’s default branch. Clicking Scan in Pulse runs SonarScanner on the selected commit and waits for the new results. Community supports this mapped branch; quality gates, code smells and unreviewed security hotspots remain in SonarQube.</p></div>
+                    <p class="border-b px-4 py-2 text-xs font-medium">5 of 6 linked repositories configured for SonarQube.</p>
+                    <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-muted/70 text-left text-xs uppercase text-muted-foreground"><tr><th class="px-4 py-2">Repository</th><th class="px-4 py-2">SonarQube project</th><th class="px-4 py-2">Status</th></tr></thead><tbody><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/storefront-api</td><td class="px-4 py-2 font-mono text-xs text-muted-foreground">northwind_storefront-api</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/storefront-web</td><td class="px-4 py-2 font-mono text-xs text-muted-foreground">northwind_storefront-web</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/billing-service</td><td class="px-4 py-2 font-mono text-xs text-muted-foreground">northwind_billing-service</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/mobile-app</td><td class="px-4 py-2 font-mono text-xs text-muted-foreground">northwind_mobile-app</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/data-pipeline</td><td class="px-4 py-2 font-mono text-xs text-muted-foreground">northwind_data-pipeline</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/design-system</td><td class="px-4 py-2 font-mono text-xs text-muted-foreground">—</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Not configured</span></td></tr></tbody></table></div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="container" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Qualys Container Security</h2></div></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Include container image vulnerabilities in Pulse Security. Map each repository to a public image on Docker Hub, GHCR or Quay. Use an immutable SHA-256 digest. Private registries are not supported by this connection.</p></div>
+                    <div class="max-w-xl space-y-3 p-4">
+                      <label class="block text-xs font-medium">Qualys repository<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>northwind/storefront-api</option><option>northwind/storefront-web</option><option>northwind/billing-service</option><option>northwind/mobile-app</option><option>northwind/data-pipeline</option><option>northwind/design-system</option></select></label>
+                      <p class="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">No image mapped to this repository.</p>
+                      <label class="block text-xs font-medium">Qualys platform<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>India (IN1)</option><option>US (US1)</option><option>US (US2)</option><option>Europe (EU1)</option></select></label>
+                      <label class="block text-xs font-medium"><span class="mb-1 block">Qualys access token</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""><span class="mt-1 block text-xs font-normal text-muted-foreground">The saved connection is shared by this tenant’s image mappings. The token is never displayed again.</span></label>
+                      <label class="block text-xs font-medium"><span class="mb-1 block">Container image</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="ghcr.io/northwind/storefront-api@sha256:…" value=""><span class="mt-1 block text-xs font-normal text-muted-foreground">Use docker.io, registry-1.docker.io, ghcr.io or quay.io without a port, followed by the repository and a full SHA-256 digest.</span></label>
+                      <button class="pbtn h-8 px-2.5 text-sm pbtn-primary" disabled>Save Qualys settings</button>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="scan-search" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Veracode DAST</h2></div></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Map each repository to its authorized running application, deployment environment and Veracode analysis profile. Use Scan in Security to start a fresh DAST analysis.</p></div>
+                    <div class="overflow-x-auto border-b"><table class="w-full text-sm"><thead class="bg-muted/70 text-left text-xs uppercase text-muted-foreground"><tr><th class="px-4 py-2">Repository</th><th class="px-4 py-2">Mapping</th><th class="px-4 py-2">Readiness</th></tr></thead><tbody><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/storefront-api</td><td class="px-4 py-2 text-muted-foreground">No mapping</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Not configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/storefront-web</td><td class="px-4 py-2 text-muted-foreground">No mapping</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Not configured</span></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2 font-medium">northwind/billing-service</td><td class="px-4 py-2 text-muted-foreground">No mapping</td><td class="px-4 py-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>Not configured</span></td></tr></tbody></table></div>
+                    <div class="max-w-xl space-y-3 p-4">
+                      <label class="block text-xs font-medium">Veracode DAST repository<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>northwind/storefront-api</option><option>northwind/storefront-web</option><option>northwind/billing-service</option><option>northwind/mobile-app</option><option>northwind/data-pipeline</option><option>northwind/design-system</option></select></label>
+                      <p class="text-xs text-muted-foreground">Configuration status: veracode not configured</p>
+                      <label class="block text-xs font-medium">Veracode region<select class="mt-1 block w-full rounded border border-border bg-background p-2 text-sm" ><option>United States</option><option>Europe</option></select></label>
+                      <label class="block text-xs font-medium"><span class="mb-1 block">Veracode API ID</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="" value=""></label>
+                      <label class="block text-xs font-medium"><span class="mb-1 block">Veracode API secret</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""></label>
+                      <button class="pbtn h-8 px-2.5 text-sm pbtn-primary" disabled>Save Veracode settings</button>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="github" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">GitHub App</h2></div><span class="rounded-md border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">installation token</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Connect an organization-wide GitHub App for webhooks, PR reviews and installation-token automation — no per-user PAT or OAuth login required. This is independent of the per-user GitHub App Connect above; you can use either or both.</p></div>
+                    <div class="p-4">
+                      <div class="space-y-4 rounded-lg border border-border/70 bg-muted/30 p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                          <div class="min-w-0"><div class="flex items-center gap-2"><h3 class="text-sm font-semibold">GitHub Apps</h3><span class="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground"><i data-lucide="shield-check" class="h-3 w-3"></i>Org-wide</span></div><p class="mt-1 max-w-2xl text-xs text-muted-foreground">Create and install one or more organization-wide GitHub Apps (different orgs/repos) for webhooks, PR reviews and installation-token automation. Independent of per-user OAuth.</p></div>
+                          <button class="pbtn h-8 px-2.5 text-sm pbtn-primary"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Create GitHub App</button>
+                        </div>
+                        <div class="space-y-3 rounded-lg border border-border/70 bg-background p-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div><p class="text-sm font-semibold">Northwind Pulse Production</p><p class="font-mono text-xs text-muted-foreground">App ID 4120518</p></div>
+                            <div class="flex items-center gap-2"><span class="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success"><i data-lucide="circle-check" class="h-3 w-3"></i>Installed</span><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="external-link" class="h-3.5 w-3.5"></i>View</button><button class="pbtn h-8 px-2.5 text-sm pbtn-outline text-danger"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i>Remove</button></div>
+                          </div>
+                          <div>
+                            <p class="flex items-center gap-1.5 text-xs font-semibold"><i data-lucide="key-round" class="h-3.5 w-3.5"></i>App credentials</p>
+                            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                              <label class="block text-xs font-medium"><span class="mb-1 block">App ID</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="" value="4120518"></label><label class="block text-xs font-medium"><span class="mb-1 block">Client ID</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="" value="Iv23liEXAMPLEclient00"></label><label class="block text-xs font-medium"><span class="mb-1 block">Client secret</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="" value="example-secret"></label><label class="block text-xs font-medium"><span class="mb-1 block">Webhook secret</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="" value="example-secret"></label>
+                            </div>
+                            <div class="mt-3 flex items-center justify-between gap-2"><span class="text-xs font-medium">Private key (PEM)</span><button class="pbtn h-8 px-2.5 text-sm pbtn-ghost"><i data-lucide="eye" class="h-3.5 w-3.5"></i>Show</button></div>
+                            <div class="rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs text-muted-foreground">•••••••••••••••••••••••••••••••• (hidden)</div>
+                          </div>
+                          <div>
+                            <div class="flex items-center justify-between gap-2"><p class="text-xs font-semibold">Accessible repositories (9)</p><button class="pbtn h-8 px-2.5 text-sm pbtn-ghost"><i data-lucide="refresh-ccw" class="h-3.5 w-3.5"></i>Refresh</button></div>
+                            <ul class="mt-1 max-h-44 divide-y overflow-y-auto rounded-md border"><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/storefront-api</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/storefront-web</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/billing-service</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/mobile-app</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/data-pipeline</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/design-system</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/infra-terraform</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/docs-site</span><span class="text-muted-foreground">main</span></li><li class="flex items-center justify-between gap-2 px-3 py-1.5 text-xs"><span class="truncate font-mono">northwind/partner-sdk</span><span class="text-muted-foreground">develop</span></li></ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="git-branch" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Gerrit</h2></div><span class="rounded-md border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">bot account</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Connect a Gerrit server with a bot account for change reviews, webhooks and automation.</p></div>
+                    <div class="p-4">
+                      <div class="space-y-4 rounded-lg border border-border/70 bg-muted/30 p-4">
+                        <div><div class="flex items-center gap-2"><h3 class="text-sm font-semibold">Gerrit</h3><span class="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground"><i data-lucide="shield-check" class="h-3 w-3"></i>Org-wide</span></div><p class="mt-1 text-xs text-muted-foreground">Connect a Gerrit server with a bot account for change reviews, webhooks and automation. A single Gerrit endpoint is supported.</p></div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Base URL *</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="https://gerrit.example.com" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Bot username *</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="pulse-bot" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Bot HTTP password *</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Webhook token</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Public Pulse URL</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="https://pulse.example.com" value=""><span class="mt-1 block text-xs font-normal text-muted-foreground">Public URL where Gerrit POSTs events. Pulse appends /api/v1/pulse/webhooks/gerrit automatically. Used once to register the webhooks — not stored.</span></label>
+                          <div class="text-xs"><p class="font-medium">Webhook URL</p><p class="mt-1 text-muted-foreground">Configure this path in Gerrit (prefix it with your public Pulse host):</p><code class="mt-1 block break-all rounded-md border bg-background px-2 py-1.5 font-mono">&lt;pulse-public-url&gt;/api/v1/pulse/webhooks/gerrit?token=&lt;token&gt;</code></div>
+                        </div>
+                        <div class="flex flex-wrap gap-2"><button class="pbtn h-8 px-2.5 text-sm pbtn-primary">Save &amp; install</button><button class="pbtn h-8 px-2.5 text-sm pbtn-outline">Test</button></div>
+                        <p class="text-xs text-muted-foreground">One click saves the bot configuration and registers the Gerrit webhooks plugin on All-Projects using the bot account, so events for @aziron-review, @aziron-rca and @aziron-fix reach Pulse.</p>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="git-branch" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">GitLab (on-prem)</h2></div><span class="rounded-md border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">bot account</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Connect a self-hosted GitLab instance with a bot access token for merge-request reviews, webhooks and automation.</p></div>
+                    <div class="p-4">
+                      <div class="space-y-4 rounded-lg border border-border/70 bg-muted/30 p-4">
+                        <div><div class="flex items-center gap-2"><h3 class="text-sm font-semibold">GitLab</h3><span class="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground"><i data-lucide="shield-check" class="h-3 w-3"></i>Org-wide</span></div><p class="mt-1 text-xs text-muted-foreground">Connect a self-hosted GitLab instance with a bot access token. Webhooks are registered per project.</p></div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Base URL *</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="https://gitlab.example.com" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Bot username *</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="pulse-bot" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Bot access token *</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Webhook token</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""><span class="mt-1 block text-xs font-normal text-muted-foreground">Must differ from the other GitLab instance's webhook token.</span></label>
+                        </div>
+                        <div class="flex flex-wrap gap-2"><button class="pbtn h-8 px-2.5 text-sm pbtn-primary">Save &amp; install</button><button class="pbtn h-8 px-2.5 text-sm pbtn-outline">Test</button></div>
+                        <p class="text-xs text-muted-foreground">One click saves the bot configuration and registers the merge-request webhooks using the bot account.</p>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="git-branch" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">GitLab (cloud)</h2></div><span class="rounded-md border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">bot account</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Connect gitlab.com with a bot access token for merge-request reviews, webhooks and automation.</p></div>
+                    <div class="p-4">
+                      <div class="space-y-4 rounded-lg border border-border/70 bg-muted/30 p-4">
+                        <div><div class="flex items-center gap-2"><h3 class="text-sm font-semibold">GitLab</h3><span class="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground"><i data-lucide="shield-check" class="h-3 w-3"></i>Org-wide</span></div><p class="mt-1 text-xs text-muted-foreground">Connect gitlab.com with a bot access token. Webhooks are registered per project.</p></div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Base URL *</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="" value="https://gitlab.com"></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Bot username *</span><input type="text" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="pulse-bot" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Bot access token *</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""></label>
+                          <label class="block text-xs font-medium"><span class="mb-1 block">Webhook token</span><input type="password" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder="••••••••" value=""><span class="mt-1 block text-xs font-normal text-muted-foreground">Must differ from the other GitLab instance's webhook token.</span></label>
+                        </div>
+                        <div class="flex flex-wrap gap-2"><button class="pbtn h-8 px-2.5 text-sm pbtn-primary">Save &amp; install</button><button class="pbtn h-8 px-2.5 text-sm pbtn-outline">Test</button></div>
+                        <p class="text-xs text-muted-foreground">One click saves the bot configuration and registers the merge-request webhooks using the bot account.</p>
+                      </div>
+                    </div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="brain-circuit" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Code intelligence</h2></div><span class="rounded-md border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">shared with Pulse</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Symbol-level diff and impact analysis come from the aziron-pulse code-intelligence engine. One AST snapshot per repo and commit SHA is built once and reused by review, RCA, and test selection.</p></div>
+                    <div class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3"><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Engine</p><p class="mt-1 break-words font-mono text-sm">aziron-pulse - IndexRepository()</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Impact API</p><p class="mt-1 break-words font-mono text-sm">GET /repos/{id}/code/impact?symbols=</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Snapshot</p><p class="mt-1 break-words font-mono text-sm">1 per repo/commit SHA - cached + reused</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Returns</p><p class="mt-1 break-words font-mono text-sm">ImpactedFiles - CallerSymbols - RiskLevel</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Diff token</p><p class="mt-1 break-words font-mono text-sm">App Connect connected-app - M2M - no PAT</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Method</p><p class="mt-1 break-words font-mono text-sm">pure-Go AST / tree-sitter - delta indexed</p></div></div>
+                  </section>
+                </div>
+
+                <!-- section: repositories -->
+                <div data-tab-panel="repositories" class="space-y-4" hidden>
+                  <div class="rounded-lg border bg-card" data-subtabs>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/25 p-4">
+                      <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg bg-foreground text-background"><i data-lucide="github" class="h-5 w-5"></i></span><div><h2 class="text-xl font-semibold">GitHub App Connect</h2><p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">Connected as <span class="inline-flex items-center gap-1.5 rounded-full border bg-background px-2 py-0.5 text-foreground"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>admin@example.com</span></p></div></div>
+                      <div class="flex flex-wrap items-center gap-3">
+                        <dl class="grid grid-cols-2 divide-x rounded-lg border bg-background sm:grid-cols-4"><div class="px-4 py-1.5 text-center"><dd class="text-2xl font-semibold tabular-nums">6</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Linked</dt></div><div class="px-4 py-1.5 text-center"><dd class="text-2xl font-semibold tabular-nums">6</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Indexed</dt></div><div class="px-4 py-1.5 text-center"><dd class="text-2xl font-semibold tabular-nums">9</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Available</dt></div><div class="px-4 py-1.5 text-center"><dd class="text-2xl font-semibold tabular-nums">0</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Signals</dt></div></dl>
+                        <button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Refresh</button>
+                      </div>
+                    </div>
+                    <div class="space-y-4 p-4">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="tabs-list">
+                          <button class="tabs-trigger gap-1.5" data-subtab="linked" data-state="active">Linked <span class="font-mono text-xs">6</span></button>
+                          <button class="tabs-trigger gap-1.5" data-subtab="add" data-state="inactive">Add repos <span class="font-mono text-xs">9</span></button>
+                          <button class="tabs-trigger gap-1.5" data-subtab="signals" data-state="inactive">Signals</button>
+                        </div>
+                        <button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Select</button>
+                      </div>
+
+                      <!-- sub-tab: Linked -->
+                      <div data-subtab-panel="linked" class="space-y-4">
+                        <!-- Auto Mode global defaults -->
+                        <div class="space-y-3 rounded-lg border p-4">
+                          <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0"><div class="flex items-center gap-2"><i data-lucide="sparkles" class="h-4 w-4 text-primary"></i><h3 class="text-sm font-semibold">Auto Mode</h3><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">global defaults</span></div><p class="mt-1 max-w-3xl text-xs text-muted-foreground">Every repository follows these unless it overrides a capability on its card below. The master switch always applies: no repository can lift a paused Auto Mode.</p></div>
+                            <label class="flex items-center gap-2 text-xs font-medium"><button type="button" role="switch" aria-checked="true" aria-label="Auto Mode" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button>Auto Mode: all autonomous work (review, RCA, fix and tests)</label>
+                          </div>
+                          <div class="grid gap-2 rounded-md border border-l-[3px] border-l-primary bg-muted/20 p-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                            <div class="flex items-start justify-between gap-3 rounded-md bg-background px-2.5 py-2"><div class="min-w-0"><p class="text-sm font-medium">Fix review findings</p><p class="mt-0.5 text-xs text-muted-foreground">2 repos override</p><label class="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">Severity<select class="h-7 rounded border bg-background px-1.5 text-xs text-foreground"><option>Critical only</option><option selected>High and above</option><option>Medium and above</option><option>All severities</option></select></label></div><button type="button" role="switch" aria-checked="true" aria-label="Fix review findings" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button></div>
+                            <div class="flex items-start justify-between gap-3 rounded-md bg-background px-2.5 py-2"><div class="min-w-0"><p class="text-sm font-medium">Choose relevant tests</p></div><button type="button" role="switch" aria-checked="true" aria-label="Choose relevant tests" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button></div><div class="flex items-start justify-between gap-3 rounded-md bg-background px-2.5 py-2"><div class="min-w-0"><p class="text-sm font-medium">Repair failing tests</p></div><button type="button" role="switch" aria-checked="true" aria-label="Repair failing tests" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button></div><div class="flex items-start justify-between gap-3 rounded-md bg-background px-2.5 py-2"><div class="min-w-0"><p class="text-sm font-medium">Improve test coverage</p></div><button type="button" role="switch" aria-checked="false" aria-label="Improve test coverage" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button></div><div class="flex items-start justify-between gap-3 rounded-md bg-background px-2.5 py-2"><div class="min-w-0"><p class="text-sm font-medium">Stabilize flaky tests</p></div><button type="button" role="switch" aria-checked="false" aria-label="Stabilize flaky tests" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button></div><div class="flex items-start justify-between gap-3 rounded-md bg-background px-2.5 py-2"><div class="min-w-0"><p class="text-sm font-medium">Quarantine flaky tests</p></div><button type="button" role="switch" aria-checked="true" aria-label="Quarantine flaky tests" data-switch class="group inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input transition-colors aria-checked:bg-primary"><span class="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg transition-transform group-aria-checked:translate-x-5"></span></button></div>
+                          </div>
+                        </div>
+                        <div class="grid gap-4 lg:grid-cols-3">
+                          <div class="rounded-lg border p-4"><h3 class="text-sm font-semibold">Fix delivery</h3><p class="mt-1 text-xs text-muted-foreground">Applies to manual and automatic fixes, even when Auto Mode is off.</p><div data-seg class="mt-3 grid grid-cols-2 rounded-lg border bg-background p-1"><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">Update source branch</button><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">Create separate fix PR</button></div><p class="mt-2 text-xs text-muted-foreground">Off by default</p></div>
+                          <div class="rounded-lg border p-4"><h3 class="text-sm font-semibold">UT log storage</h3><p class="mt-1 text-xs text-muted-foreground">Dedicated repository · S3 not available yet</p><div class="mt-3 flex gap-2"><select class="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs"><option>None: artifacts stay in Pulse's database</option><option>northwind/storefront-api</option><option>northwind/storefront-web</option><option>northwind/billing-service</option><option>northwind/mobile-app</option><option>northwind/data-pipeline</option><option>northwind/design-system</option></select><button class="pbtn h-8 px-2.5 text-sm pbtn-outline" disabled>Save</button></div><p class="mt-2 text-xs text-muted-foreground">not configured: artifacts stay in Pulse's database</p></div>
+                          <div class="rounded-lg border p-4"><div class="flex items-center gap-2"><h3 class="text-sm font-semibold">Flow models</h3><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">global defaults</span></div><p class="mt-1 text-xs text-muted-foreground">Every repo inherits these unless it pins its own model on the card below. AI plan: example.com</p><div class="mt-3 grid grid-cols-2 gap-2"><div class="flex items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs"><span class="font-semibold">review</span><span class="font-mono text-muted-foreground">claude-opus-5</span></div><div class="flex items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs"><span class="font-semibold">rca</span><span class="font-mono text-muted-foreground">claude-opus-5</span></div><div class="flex items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs"><span class="font-semibold">fix</span><span class="font-mono text-muted-foreground">claude-opus-5</span></div><div class="flex items-center justify-between gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs"><span class="font-semibold">ut</span><span class="font-mono text-muted-foreground">claude-opus-5</span></div></div></div>
+                        </div>
+                        <!-- linked repository cards -->
+                        <div class="grid gap-4 xl:grid-cols-2">
+                          <article class="rounded-lg border bg-card p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-semibold">northwind/storefront-api</h3><a href="#" class="inline-flex items-center gap-1 text-xs text-link hover:underline">Open on GitHub<i data-lucide="external-link" class="h-3 w-3"></i></a></div>
+                                <div class="mt-1.5 flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">GitHub</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">B2B — org-managed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">indexed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span></div></div>
+                              <button class="pbtn pbtn-ghost h-8 w-8" aria-label="Repository actions"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-3 divide-x rounded-lg border text-center"><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">671</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Files</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">9,412</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Symbols</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">31,208</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Links</dt></div></dl>
+                            <dl class="mt-3 space-y-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Base branch</dt><dd class="font-mono">main</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Capabilities</dt><dd class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">rca on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">fix on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">security off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">auto-cal off</span></dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Models</dt><dd class="font-mono text-muted-foreground">review: global · rca: global · fix: global · ut: global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Auto Mode</dt><dd>1 overrides</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Fix delivery</dt><dd>Create separate fix PR · global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Agent skills</dt><dd class="text-muted-foreground">none detected</dd><button class="pbtn pbtn-ghost h-6 px-1.5 text-xs text-link">Rescan agent skills</button></div>
+                            </dl>
+                          </article>
+                          <article class="rounded-lg border bg-card p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-semibold">northwind/storefront-web</h3><a href="#" class="inline-flex items-center gap-1 text-xs text-link hover:underline">Open on GitHub<i data-lucide="external-link" class="h-3 w-3"></i></a></div>
+                                <div class="mt-1.5 flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">GitHub</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">B2B — org-managed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">indexed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span></div></div>
+                              <button class="pbtn pbtn-ghost h-8 w-8" aria-label="Repository actions"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-3 divide-x rounded-lg border text-center"><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">418</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Files</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">5,960</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Symbols</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">17,455</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Links</dt></div></dl>
+                            <dl class="mt-3 space-y-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Base branch</dt><dd class="font-mono">main</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Capabilities</dt><dd class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">rca on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">fix off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">security off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">auto-cal off</span></dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Models</dt><dd class="font-mono text-muted-foreground">review: global · rca: global · fix: global · ut: global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Auto Mode</dt><dd>0 overrides</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Fix delivery</dt><dd>Create separate fix PR · global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Agent skills</dt><dd class="text-muted-foreground">none detected</dd><button class="pbtn pbtn-ghost h-6 px-1.5 text-xs text-link">Rescan agent skills</button></div>
+                            </dl>
+                          </article>
+                          <article class="rounded-lg border bg-card p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-semibold">northwind/billing-service</h3><a href="#" class="inline-flex items-center gap-1 text-xs text-link hover:underline">Open on GitHub<i data-lucide="external-link" class="h-3 w-3"></i></a></div>
+                                <div class="mt-1.5 flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">GitHub</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">B2B — org-managed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">indexed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span></div></div>
+                              <button class="pbtn pbtn-ghost h-8 w-8" aria-label="Repository actions"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-3 divide-x rounded-lg border text-center"><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">302</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Files</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">4,118</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Symbols</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">12,790</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Links</dt></div></dl>
+                            <dl class="mt-3 space-y-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Base branch</dt><dd class="font-mono">main</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Capabilities</dt><dd class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">rca on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">fix on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">security off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">auto-cal off</span></dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Models</dt><dd class="font-mono text-muted-foreground">review: global · rca: global · fix: global · ut: global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Auto Mode</dt><dd>1 overrides</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Fix delivery</dt><dd>Update source branch · override</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Agent skills</dt><dd class="text-muted-foreground">2 detected</dd><button class="pbtn pbtn-ghost h-6 px-1.5 text-xs text-link">Rescan agent skills</button></div>
+                            </dl>
+                          </article>
+                          <article class="rounded-lg border bg-card p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-semibold">northwind/mobile-app</h3><a href="#" class="inline-flex items-center gap-1 text-xs text-link hover:underline">Open on GitHub<i data-lucide="external-link" class="h-3 w-3"></i></a></div>
+                                <div class="mt-1.5 flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">GitHub</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">B2B — org-managed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">indexed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span></div></div>
+                              <button class="pbtn pbtn-ghost h-8 w-8" aria-label="Repository actions"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-3 divide-x rounded-lg border text-center"><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">536</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Files</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">7,034</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Symbols</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">20,611</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Links</dt></div></dl>
+                            <dl class="mt-3 space-y-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Base branch</dt><dd class="font-mono">develop</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Capabilities</dt><dd class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">rca off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">fix off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">security off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">auto-cal off</span></dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Models</dt><dd class="font-mono text-muted-foreground">review: global · rca: global · fix: global · ut: global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Auto Mode</dt><dd>0 overrides</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Fix delivery</dt><dd>Create separate fix PR · global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Agent skills</dt><dd class="text-muted-foreground">none detected</dd><button class="pbtn pbtn-ghost h-6 px-1.5 text-xs text-link">Rescan agent skills</button></div>
+                            </dl>
+                          </article>
+                          <article class="rounded-lg border bg-card p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-semibold">northwind/data-pipeline</h3><a href="#" class="inline-flex items-center gap-1 text-xs text-link hover:underline">Open on GitHub<i data-lucide="external-link" class="h-3 w-3"></i></a></div>
+                                <div class="mt-1.5 flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">GitHub</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">B2B — org-managed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">indexed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span></div></div>
+                              <button class="pbtn pbtn-ghost h-8 w-8" aria-label="Repository actions"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-3 divide-x rounded-lg border text-center"><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">194</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Files</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">2,287</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Symbols</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">6,342</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Links</dt></div></dl>
+                            <dl class="mt-3 space-y-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Base branch</dt><dd class="font-mono">main</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Capabilities</dt><dd class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">rca off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">fix off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">security off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">auto-cal off</span></dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Models</dt><dd class="font-mono text-muted-foreground">review: global · rca: global · fix: global · ut: global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Auto Mode</dt><dd>0 overrides</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Fix delivery</dt><dd>Create separate fix PR · global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Agent skills</dt><dd class="text-muted-foreground">none detected</dd><button class="pbtn pbtn-ghost h-6 px-1.5 text-xs text-link">Rescan agent skills</button></div>
+                            </dl>
+                          </article>
+                          <article class="rounded-lg border bg-card p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                              <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h3 class="truncate text-sm font-semibold">northwind/design-system</h3><a href="#" class="inline-flex items-center gap-1 text-xs text-link hover:underline">Open on GitHub<i data-lucide="external-link" class="h-3 w-3"></i></a></div>
+                                <div class="mt-1.5 flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">GitHub</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs">B2B — org-managed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">indexed</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span></div></div>
+                              <button class="pbtn pbtn-ghost h-8 w-8" aria-label="Repository actions"><i data-lucide="ellipsis" class="h-4 w-4"></i></button>
+                            </div>
+                            <dl class="mt-3 grid grid-cols-3 divide-x rounded-lg border text-center"><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">118</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Files</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">1,406</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Symbols</dt></div><div class="px-2 py-2"><dd class="font-mono text-lg font-semibold tabular-nums">3,975</dd><dt class="text-xs uppercase tracking-wider text-muted-foreground">Links</dt></div></dl>
+                            <dl class="mt-3 space-y-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Base branch</dt><dd class="font-mono">main</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Capabilities</dt><dd class="flex flex-wrap gap-1.5"><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs border-transparent bg-success-subtle text-success">review on</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">rca off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">fix off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">security off</span><span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">auto-cal off</span></dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Models</dt><dd class="font-mono text-muted-foreground">review: global · rca: global · fix: global · ut: global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Auto Mode</dt><dd>0 overrides</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Fix delivery</dt><dd>Create separate fix PR · global</dd></div>
+                              <div class="flex flex-wrap items-center gap-2"><dt class="w-24 text-muted-foreground">Agent skills</dt><dd class="text-muted-foreground">none detected</dd><button class="pbtn pbtn-ghost h-6 px-1.5 text-xs text-link">Rescan agent skills</button></div>
+                            </dl>
+                          </article>
+                        </div>
+                      </div>
+
+                      <!-- sub-tab: Add repos -->
+                      <div data-subtab-panel="add" hidden>
+                        <ul class="divide-y rounded-lg border"><li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-mono text-sm">northwind/infra-terraform</span><span class="block text-xs text-muted-foreground">private · default branch main</span></span><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Link</button></li><li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-mono text-sm">northwind/docs-site</span><span class="block text-xs text-muted-foreground">public · default branch main</span></span><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Link</button></li><li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-mono text-sm">northwind/partner-sdk</span><span class="block text-xs text-muted-foreground">private · default branch develop</span></span><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Link</button></li><li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-mono text-sm">northwind/loyalty-service</span><span class="block text-xs text-muted-foreground">private · default branch main</span></span><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Link</button></li><li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-mono text-sm">northwind/search-indexer</span><span class="block text-xs text-muted-foreground">private · default branch main</span></span><button class="pbtn h-8 px-2.5 text-sm pbtn-outline"><i data-lucide="plus" class="h-3.5 w-3.5"></i>Link</button></li></ul>
+                        <p class="mt-2 text-xs text-muted-foreground">Showing 5 of 9 available repositories.</p>
+                      </div>
+
+                      <!-- sub-tab: Signals -->
+                      <div data-subtab-panel="signals" hidden>
+                        <div class="rounded-lg border border-dashed p-8 text-center"><p class="text-sm font-semibold">No signals yet</p><p class="mt-1 text-sm text-muted-foreground">Repository signals appear here once linked repositories report them.</p></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- section: risk -->
+                <div data-tab-panel="risk" class="space-y-4" hidden>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="gauge" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Risk budget</h2></div></div>
+                    <div class="space-y-4 p-4">
+                      <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="text-sm font-semibold">P(fail) threshold</h3><p class="mt-1 text-xs text-muted-foreground">Higher thresholds select fewer tests before coverage stitch fills the gap.</p></div><span class="rounded-md border bg-background px-2 py-1 text-sm font-semibold">Not configured</span></div>
+                      <p class="text-xs text-muted-foreground">Enter a threshold from 0% to 50%, then save your changes.</p>
+                      <div><label class="block text-xs font-medium" for="pfail">P(fail) threshold (%)</label><div class="mt-1 flex items-center gap-2"><input id="pfail" type="number" min="0" max="50" class="h-9 w-28 rounded-md border bg-background px-2 text-sm"><button class="pbtn pbtn-outline h-9 px-3 text-sm" disabled>Set threshold</button></div></div>
+                    </div>
+                  </section>
+                </div>
+
+                <!-- section: rollout -->
+                <div data-tab-panel="rollout" class="space-y-4" hidden>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="toggle-right" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Rollout mode</h2></div><span class="text-xs text-muted-foreground">shadow to advisory to enforce</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Shadow observes, advisory posts selection while full suite still runs, and enforce makes Pulse selection the build source of truth.</p></div>
+                    <div class="max-h-[min(56vh,34rem)] overflow-auto"><table class="w-full text-sm"><thead class="sticky top-0 bg-muted/70 text-left text-xs uppercase text-muted-foreground"><tr><th class="px-4 py-2">Repository</th><th class="px-4 py-2">Current mode</th><th class="px-4 py-2">Behavior</th><th class="px-4 py-2 text-right">Set mode</th></tr></thead><tbody><tr class="border-b last:border-0 hover:bg-muted/40"><td class="px-4 py-2 font-semibold">northwind/storefront-api</td><td class="px-4 py-2"><span class="inline-flex rounded-md bg-card px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm">advisory</span></td><td class="px-4 py-2 text-muted-foreground">advisory - posts selection, full suite still runs</td><td class="px-4 py-2"><div data-seg class="ml-auto grid w-64 grid-cols-3 rounded-lg border bg-background p-1"><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">shadow</button><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">advisory</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">enforce</button></div></td></tr><tr class="border-b last:border-0 hover:bg-muted/40"><td class="px-4 py-2 font-semibold">northwind/storefront-web</td><td class="px-4 py-2"><span class="inline-flex rounded-md bg-card px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm">advisory</span></td><td class="px-4 py-2 text-muted-foreground">advisory - posts selection, full suite still runs</td><td class="px-4 py-2"><div data-seg class="ml-auto grid w-64 grid-cols-3 rounded-lg border bg-background p-1"><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">shadow</button><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">advisory</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">enforce</button></div></td></tr><tr class="border-b last:border-0 hover:bg-muted/40"><td class="px-4 py-2 font-semibold">northwind/billing-service</td><td class="px-4 py-2"><span class="inline-flex rounded-md bg-card px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm">enforce</span></td><td class="px-4 py-2 text-muted-foreground">enforce - Pulse selection is the build source of truth</td><td class="px-4 py-2"><div data-seg class="ml-auto grid w-64 grid-cols-3 rounded-lg border bg-background p-1"><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">shadow</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">advisory</button><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">enforce</button></div></td></tr><tr class="border-b last:border-0 hover:bg-muted/40"><td class="px-4 py-2 font-semibold">northwind/mobile-app</td><td class="px-4 py-2"><span class="inline-flex rounded-md bg-card px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm">shadow</span></td><td class="px-4 py-2 text-muted-foreground">shadow - observes only, no selection posted</td><td class="px-4 py-2"><div data-seg class="ml-auto grid w-64 grid-cols-3 rounded-lg border bg-background p-1"><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">shadow</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">advisory</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">enforce</button></div></td></tr><tr class="border-b last:border-0 hover:bg-muted/40"><td class="px-4 py-2 font-semibold">northwind/data-pipeline</td><td class="px-4 py-2"><span class="inline-flex rounded-md bg-card px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm">shadow</span></td><td class="px-4 py-2 text-muted-foreground">shadow - observes only, no selection posted</td><td class="px-4 py-2"><div data-seg class="ml-auto grid w-64 grid-cols-3 rounded-lg border bg-background p-1"><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">shadow</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">advisory</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">enforce</button></div></td></tr><tr class="border-b last:border-0 hover:bg-muted/40"><td class="px-4 py-2 font-semibold">northwind/design-system</td><td class="px-4 py-2"><span class="inline-flex rounded-md bg-card px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-sm">shadow</span></td><td class="px-4 py-2 text-muted-foreground">shadow - observes only, no selection posted</td><td class="px-4 py-2"><div data-seg class="ml-auto grid w-64 grid-cols-3 rounded-lg border bg-background p-1"><button data-on="true" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">shadow</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">advisory</button><button data-on="false" class="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground data-[on=true]:bg-card data-[on=true]:text-foreground data-[on=true]:shadow-sm">enforce</button></div></td></tr></tbody></table></div>
+                  </section>
+                </div>
+
+                <!-- section: runtime -->
+                <div data-tab-panel="runtime" class="space-y-4" hidden>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="server-cog" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">k8s runtime</h2></div><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>3 runners live</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Pulse owns the test run: it leases a pod from the warm pool, checks out the ref, runs the selected suites, captures artifacts, and signs the report.</p><p>A repository bound to a Jenkins job also triggers it for unit-test runs; Jenkins is never the execution source of truth, and Pulse has no GitHub Actions bridge yet.</p></div>
+                    <div class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4"><div class="rounded-lg border bg-background p-3"><p class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><i data-lucide="flame" class="h-3.5 w-3.5"></i>Warm pool</p><p class="mt-2 text-lg font-semibold tracking-tight">2 free slots</p><p class="mt-0.5 text-xs text-muted-foreground">1 in use · 3 total slots</p></div><div class="rounded-lg border bg-background p-3"><p class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Lease recovery</p><p class="mt-2 text-lg font-semibold tracking-tight">on</p><p class="mt-0.5 text-xs text-muted-foreground">reclaim 90s stale → down · lease 5m</p></div><div class="rounded-lg border bg-background p-3"><p class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><i data-lucide="server" class="h-3.5 w-3.5"></i>Runners</p><p class="mt-2 text-lg font-semibold tracking-tight">3 runners</p><p class="mt-0.5 text-xs text-muted-foreground">2 ready · 1 busy · 1 slots each</p></div><div class="rounded-lg border bg-background p-3"><p class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><i data-lucide="heart-pulse" class="h-3.5 w-3.5"></i>Heartbeat</p><p class="mt-2 text-lg font-semibold tracking-tight">15s</p><p class="mt-0.5 text-xs text-muted-foreground">runner report cadence</p></div></div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="package-check" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Artifact capture</h2></div><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-attention-subtle text-attention">WIP</span></div>
+                    <ul class="divide-y"><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">JUnit XML</span><span class="block text-xs text-muted-foreground">per-suite results - 30d retention</span></span><span class="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">policy</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">Coverage</span><span class="block text-xs text-muted-foreground">LCOV + Cobertura - stitched</span></span><span class="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">policy</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">Playwright traces</span><span class="block text-xs text-muted-foreground">on retry only - 7d retention</span></span><span class="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">policy</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">Screenshots</span><span class="block text-xs text-muted-foreground">on failure - 7d retention</span></span><span class="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">policy</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">Raw logs</span><span class="block text-xs text-muted-foreground">per-stage - streamed live</span></span><span class="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">policy</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">Signed report</span><span class="block text-xs text-muted-foreground">Auditor attestation - immutable</span></span><span class="rounded-md border px-2 py-0.5 text-xs text-muted-foreground">policy</span></li></ul>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="cable" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Execution bridges</h2></div><span class="text-xs text-muted-foreground">optional - Pulse still owns the run</span></div>
+                    <ul class="divide-y"><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">GitHub</span><span class="block text-xs text-muted-foreground">source of truth · webhook can trigger a Pulse run · App Connect OAuth (no PAT)</span></span><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-success-subtle text-success"><span class="h-1.5 w-1.5 rounded-full bg-current"></span>connected</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">Jenkins</span><span class="block text-xs text-muted-foreground">Pulse triggers the bound Jenkins Playwright job for unit-test runs on PRs into the binding's base branch</span></span><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground">not configured</span></li><li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"><span class="min-w-0"><span class="block text-sm font-semibold">GitHub Actions</span><span class="block text-xs text-muted-foreground">Pulse has no GitHub Actions bridge: workflow runs are neither triggered nor read</span></span><span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold bg-muted text-muted-foreground">not available</span></li></ul>
+                  </section>
+                </div>
+
+                <!-- section: pipeline -->
+                <div data-tab-panel="pipeline" class="space-y-4" hidden>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><span class="text-muted-foreground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h4a2 2 0 0 1 2 2v7"></path></svg></span><h2 class="text-xl font-semibold">SignalChain</h2></div><span class="text-xs text-muted-foreground">5-agent selection pipeline</span></div>
+                    <div class="space-y-2 border-b px-4 py-3 text-xs text-muted-foreground"><p>Runs through warm-pool/FusionX runners. Model per stage is configurable and saved to your tenant settings.</p><p>AI plan: example.com</p></div>
+                    <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-muted/70 text-left text-xs uppercase text-muted-foreground"><tr><th class="px-4 py-2 w-14">#</th><th class="px-4 py-2">Stage</th><th class="px-4 py-2">Role</th><th class="px-4 py-2">Model</th></tr></thead><tbody><tr class="border-b last:border-0"><td class="px-4 py-2"><span class="grid h-8 w-8 place-items-center rounded-lg bg-link-subtle text-xs font-semibold text-link">1</span></td><td class="px-4 py-2 font-semibold">Impact Analyst</td><td class="px-4 py-2 text-muted-foreground">symbol diff -&gt; impacted modules</td><td class="px-4 py-2"><select class="h-8 w-full max-w-xs rounded-md border border-input bg-background px-2 text-sm"><option>Pulse default (claude-opus-5)</option><option>claude-sonnet-5</option><option>claude-haiku-4-5</option></select></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2"><span class="grid h-8 w-8 place-items-center rounded-lg bg-link-subtle text-xs font-semibold text-link">2</span></td><td class="px-4 py-2 font-semibold">Risk Oracle</td><td class="px-4 py-2 text-muted-foreground">predict P(fail) per candidate test</td><td class="px-4 py-2"><select class="h-8 w-full max-w-xs rounded-md border border-input bg-background px-2 text-sm"><option>Pulse default (claude-opus-5)</option><option>claude-sonnet-5</option><option>claude-haiku-4-5</option></select></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2"><span class="grid h-8 w-8 place-items-center rounded-lg bg-link-subtle text-xs font-semibold text-link">3</span></td><td class="px-4 py-2 font-semibold">Selector / Runner</td><td class="px-4 py-2 text-muted-foreground">cut-line + risk budget + cache</td><td class="px-4 py-2"><select class="h-8 w-full max-w-xs rounded-md border border-input bg-background px-2 text-sm"><option>Pulse default (claude-opus-5)</option><option>claude-sonnet-5</option><option>claude-haiku-4-5</option></select></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2"><span class="grid h-8 w-8 place-items-center rounded-lg bg-link-subtle text-xs font-semibold text-link">4</span></td><td class="px-4 py-2 font-semibold">Flake Judge</td><td class="px-4 py-2 text-muted-foreground">classify failures and quarantine flakes</td><td class="px-4 py-2"><select class="h-8 w-full max-w-xs rounded-md border border-input bg-background px-2 text-sm"><option>Pulse default (claude-opus-5)</option><option>claude-sonnet-5</option><option>claude-haiku-4-5</option></select></td></tr><tr class="border-b last:border-0"><td class="px-4 py-2"><span class="grid h-8 w-8 place-items-center rounded-lg bg-link-subtle text-xs font-semibold text-link">5</span></td><td class="px-4 py-2 font-semibold">Auditor</td><td class="px-4 py-2 text-muted-foreground">attest retained coverage and sign run</td><td class="px-4 py-2"><select class="h-8 w-full max-w-xs rounded-md border border-input bg-background px-2 text-sm"><option>Pulse default (claude-opus-5)</option><option>claude-sonnet-5</option><option>claude-haiku-4-5</option></select></td></tr></tbody></table></div>
+                  </section>
+                  <section class="overflow-hidden rounded-xl border bg-card shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div class="flex items-center gap-2"><i data-lucide="crosshair" class="h-4 w-4 text-muted-foreground"></i><h2 class="text-xl font-semibold">Selection engine</h2></div></div>
+                    <div class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3"><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selection signal</p><p class="mt-1 break-words font-mono text-sm">symbol diff + P(fail)</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Cache</p><p class="mt-1 break-words font-mono text-sm">content-addressed</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">File-TIA baseline</p><p class="mt-1 break-words font-mono text-sm">Reported per run</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pulse selection</p><p class="mt-1 break-words font-mono text-sm">Reported per run</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Coverage stitch</p><p class="mt-1 break-words font-mono text-sm">Reported per run</p></div><div class="rounded-lg border bg-background p-3"><p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Runner</p><p class="mt-1 break-words font-mono text-sm">warm-pool / FusionX</p></div></div>
+                  </section>
+                </div>
+
+                <!-- section: notifications -->
+                <div data-tab-panel="notifications" class="space-y-4" hidden>
+                  <section class="rounded-lg border border-border bg-card p-6" role="status"><h2 class="text-sm font-semibold">No notification preferences reported</h2><p class="mt-2 text-sm text-muted-foreground">No notification preferences were returned for this workspace.</p></section>
+                </div>
+
+                <!-- section: rulebooks -->
+                <div data-tab-panel="rulebooks" class="space-y-4" hidden>
+                  <section class="rounded-lg border border-border bg-card p-6" role="status"><h2 class="text-sm font-semibold">Rulebooks unavailable</h2><p class="mt-2 text-sm text-muted-foreground">Workspace rulebooks are not available yet.</p></section>
+                </div>
+
+                <!-- section: team -->
+                <div data-tab-panel="team" class="space-y-4" hidden>
+                  <section class="rounded-lg border border-border bg-card p-6" role="status"><h2 class="text-sm font-semibold">Team and access unavailable</h2><p class="mt-2 text-sm text-muted-foreground">Workspace team and access records are not available yet.</p></section>
+                </div>
+              </div>
+            </div>
+            <!-- ============ PAGE CONTENT ENDS ============ -->
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ Icons + this page's behaviour ============ -->
+<script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  const root = document.documentElement, sidebar = document.getElementById('sidebar');
+
+  // theme (remembered between mockup pages)
+  const setTheme = (t) => { root.classList.remove('light', 'dark'); root.classList.add(t); root.style.colorScheme = t; localStorage.setItem('aziron-mock-theme', t); };
+  setTheme(localStorage.getItem('aziron-mock-theme') || 'light');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark'));
+
+  // sidebar collapse (remembered between mockup pages)
+  const setSidebar = (open) => {
+    if (!sidebar) return;
+    sidebar.dataset.state = open ? 'expanded' : 'collapsed';
+    sidebar.dataset.collapsible = open ? '' : 'icon';
+    document.querySelectorAll('#sidebar-toggle [data-when]').forEach((i) => (i.hidden = i.dataset.when !== (open ? 'expanded' : 'collapsed')));
+    localStorage.setItem('aziron-mock-sidebar', open ? '1' : '0');
+  };
+  setSidebar(localStorage.getItem('aziron-mock-sidebar') !== '0');
+  document.getElementById('sidebar-toggle')?.addEventListener('click', () => setSidebar(sidebar.dataset.state !== 'expanded'));
+
+  // highlight the current sidebar entry and open its group
+  const active = document.body.dataset.navActive || '';
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    const n = a.dataset.nav;
+    if (n === active || n === active.split('/')[0]) a.dataset.active = 'true';
+  });
+  const openSub = (li, open) => { const ul = li.querySelector('.sb-sub'); if (!ul) return; ul.hidden = !open; li.querySelector('[data-toggle-sub]')?.classList.toggle('rotate-90', open); };
+  document.querySelectorAll('[data-group]').forEach((li) => openSub(li, li.dataset.group === active.split('/')[0]));
+  document.querySelectorAll('[data-toggle-sub]').forEach((b) => b.addEventListener('click', () => { const li = b.closest('[data-group]'); openSub(li, li.querySelector('.sb-sub').hidden); }));
+
+  // generic helpers: data-toggle="#id" shows/hides, data-tab="name" switches [data-tab-panel]
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) { const el = document.querySelector(t.dataset.toggle); if (el) el.hidden = !el.hidden; return; }
+    const tab = e.target.closest('[data-tab]');
+    if (tab) {
+      const scope = tab.closest('[data-tabs]') || document;
+      scope.querySelectorAll('[data-tab]').forEach((x) => (x.dataset.state = x === tab ? 'active' : 'inactive'));
+      scope.querySelectorAll('[data-tab-panel]').forEach((p) => (p.hidden = p.dataset.tabPanel !== tab.dataset.tab));
+    }
+  });
+
+  // ---- Pulse page behaviour ----
+  // popovers: a [data-pop] panel opened with data-toggle closes on outside click / Escape
+  const closePops = (except) => document.querySelectorAll('[data-pop]:not([hidden])').forEach((p) => { if (p !== except) p.hidden = true; });
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle]');
+    const target = t ? document.querySelector(t.dataset.toggle) : null;
+    if (e.target.closest('[data-pop]') && !t) return;
+    closePops(target && target.matches('[data-pop]') ? target : null);
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); document.querySelectorAll('[data-sheet]:not([hidden])').forEach((s) => (s.hidden = true)); } });
+  // segmented controls: inside [data-seg], the clicked button gets data-on="true"
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-seg] > button, [data-seg] > [role=option]');
+    if (b) [...b.parentElement.children].forEach((x) => (x.dataset.on = String(x === b)));
+  });
+  document.querySelectorAll('[data-goto-section]').forEach((b) => b.addEventListener('click', () => document.querySelector('nav [data-tab="' + b.dataset.gotoSection + '"]').click()));
+  // switches (visual only) and the Repositories sub-tabs
+  document.querySelectorAll('[data-switch]').forEach((s) => s.addEventListener('click', () => s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'))));
+  document.querySelectorAll('[data-subtab]').forEach((t) => t.addEventListener('click', () => {
+    const scope = t.closest('[data-subtabs]');
+    scope.querySelectorAll('[data-subtab]').forEach((x) => (x.dataset.state = x === t ? 'active' : 'inactive'));
+    scope.querySelectorAll('[data-subtab-panel]').forEach((p) => (p.hidden = p.dataset.subtabPanel !== t.dataset.subtab));
+  }));
+</script>
+</body>
+</html>
